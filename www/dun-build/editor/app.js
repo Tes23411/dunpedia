@@ -9,6 +9,12 @@ const districtById = new Map();
 const seatByCode = new Map();
 const seatColors = new Map();
 
+let initialOwners;
+
+let transferHistory = new Map();
+
+let dirty = false;
+
 function prepareEditorData(geojson) {
 
     for (const s of data.seats) {
@@ -44,6 +50,8 @@ function prepareEditorData(geojson) {
             ])
         )
         : { ...data.owners };
+
+        initialOwners = { ...owners };
 
     revision = Number(data.revision ?? 0);
 
@@ -323,6 +331,7 @@ function showDistrictInfo(dm) {
     );
 }
 
+
 function connectEditorHover() {
 
     let hovered = null;
@@ -332,10 +341,13 @@ function connectEditorHover() {
         "district-fill",
         event => {
 
-            const dm =
-                event.features?.[0]?.properties.dm;
+            const feature = event.features?.[0];
 
-            if (!dm || dm === hovered) return;
+            if (!feature) return;
+
+            const dm = feature.properties.dm;
+
+            if (hovered === dm) return;
 
             hovered = dm;
 
@@ -401,6 +413,8 @@ function initialiseEditorMap(geojson) {
 
         connectEditorHover();
 
+        connectEditorTransfers();
+
         renderSeats();
 
         renderSummary();
@@ -434,6 +448,102 @@ function initialiseEditorMap(geojson) {
     });
 }
 
+function updateDirtyState() {
+
+    dirty = data.districts.some(d =>
+
+        owners[d.dm] !== initialOwners[d.dm]
+
+    );
+
+    return dirty;
+}
+
+
+function transferDistrict(dm) {
+
+    // Verify that the district exists.
+    if (!districtById.has(dm)) {
+        return;
+    }
+
+    // Verify the selected destination.
+    if (!seatByCode.has(target)) {
+        return;
+    }
+
+    const current = owners[dm];
+
+    if (!seatByCode.has(current)) {
+        return;
+    }
+
+    const previous = transferHistory.get(dm);
+
+    let destination;
+
+    let reversed = false;
+
+    if (current === target) {
+
+        // Reverse the latest transfer if available.
+        if (
+            !previous ||
+            previous.to !== current ||
+            !seatByCode.has(previous.from)
+        ) {
+
+            $("status").textContent =
+                "District already belongs to " +
+                target;
+
+            return;
+        }
+
+        destination = previous.from;
+
+        transferHistory.delete(dm);
+
+        reversed = true;
+
+    } else {
+
+        // Record the assignment before transferring.
+        transferHistory.set(dm, {
+            from: current,
+            to: target
+        });
+
+        destination = target;
+    }
+
+    // Change proposed ownership.
+    owners[dm] = destination;
+
+    // Update only the affected map feature.
+    paintDistrict(dm);
+
+    // Refresh constituency electorate totals.
+    renderSeats();
+
+    // Refresh district information.
+    showDistrictInfo(dm);
+
+    // Check whether unsaved changes remain.
+    updateDirtyState();
+
+    // Display the operation result.
+    $("status").textContent =
+
+        (reversed ? "Reversed: " : "Transferred: ") +
+
+        dm + " · " +
+
+        current + " → " + destination +
+
+        (dirty ? " · Unsaved changes" : "");
+}
+
 async function start() {
 
     $("status").textContent = "Loading editor...";
@@ -457,6 +567,15 @@ async function start() {
     initialiseEditorMap(geojson);
 }
 
+window.addEventListener("beforeunload", event => {
+
+    if (!dirty) return;
+
+    event.preventDefault();
+
+    event.returnValue = "";
+});
+
 start().catch(err => {
 
     console.error(err);
@@ -464,3 +583,62 @@ start().catch(err => {
     $("status").textContent =
         "Editor unavailable: " + err.message;
 });
+
+
+function showDistrictInfo(dm) {
+
+    const district = districtById.get(dm);
+
+    if (!district) return;
+
+    const owner = seatByCode.get(
+        owners[dm]
+    );
+
+    const info = $("selection-info");
+
+    info.replaceChildren();
+
+    info.append(
+
+        node("strong", district.name),
+
+        node("span", "DM: " + district.dm),
+
+        node(
+            "span",
+            "Original: " + district.original
+        ),
+
+        node(
+            "span",
+            "Current: " +
+            owner.code + " " + owner.name
+        ),
+
+        node(
+            "span",
+            "Electors: " +
+            fmt(district.voters)
+        )
+    );
+}
+
+
+function connectEditorTransfers() {
+
+    editorMap.on(
+        "click",
+        "district-fill",
+        event => {
+
+            const feature = event.features?.[0];
+
+            if (!feature) return;
+
+            const dm = feature.properties.dm;
+
+            transferDistrict(dm);
+        }
+    );
+}
