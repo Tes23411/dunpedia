@@ -1,0 +1,8 @@
+Optional lesson inputs only. No schema or program is included.
+records.json holds published state results and aggregate rolls, plus polling district counts.
+Melaka.svg and Johor.svg use the 2018 polling district codes as data-dm attributes.
+Source: DUNpedia extracts of ElectionData.MY (CC0), https://electiondata.my/data-catalogue/
+peninsular_2018_dm, headline_ballots_state_mlk/jhr, headline_stats_state_mlk/jhr,
+ge12_2008, ge13_2013, ge14_2018, ge15_2022, mlk_se15_2021, jhr_se15_2022,
+mlk_se16_2026 and jhr_se16_2026. Ethnicity includes modelled values.
+The editor counts exclude 12,531 Melaka and 24,751 Johor early voters without polygons.

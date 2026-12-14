@@ -1,0 +1,46 @@
+# Local configuration and credentials
+**/db.local.php
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Database backups and local state
+*.sql.gz
+**/backup*.sql
+**/backups/
+**/logs/
+*.log
+# Downloaded dependencies (install-maplibre.bat recreates these)
+www/dun-build/vendor/maplibre/*
+!www/dun-build/vendor/maplibre/README.md
+*.part
+# Development tooling
+.venv/
+venv/
+__pycache__/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Ignore everything outside DUNpedia
+/*
+
+# Allow DUNpedia project directories
+!/dun-private/
+!/www/
+
+/www/*
+!/www/dun-build/
+
+# Allow project setup files
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/PACKAGING-AUDIT.txt
+!/setup.bat
+!/setup-github.bat
+!/install-maplibre.bat
+!/start-local.bat
+!/verify.bat

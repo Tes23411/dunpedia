@@ -1,0 +1,15 @@
+@import url("theme.css");
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); font:14px/1.65 Inter,Arial,sans-serif }
+body::before { content:""; display:block; height:4px; background:linear-gradient(90deg,var(--red) 19%,var(--blue) 19%) }
+header,.title,.counter { display:flex; align-items:center; justify-content:space-between; gap:16px }
+header { padding:13px 3vw; border-bottom:1px solid var(--edge); background:white }
+.logo { font:600 22px Poppins,sans-serif; letter-spacing:-1px; white-space:nowrap }
+.logo span,em,nav,.trail,sup { color:var(--link); font-style:normal }
+.logo i,.blue { color:white; background:var(--blue); border-color:var(--blue) }
+.logo i { padding:1px 6px; border-radius:5px; font-style:normal }
+button,select,input { color:inherit; font:inherit; padding:8px 10px; border:1px solid #cad4e2; border-radius:5px; background:white; opacity:1 }
+button:enabled,select:enabled { cursor:pointer }
+button:enabled:hover { outline:2px solid var(--blue) }
+img,svg { display:block; width:100% }
+@media(max-width:980px){header,.title{flex-wrap:wrap} nav{display:none}}

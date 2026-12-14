@@ -1,0 +1,12 @@
+@import url("../assets/color.css");
+@import url("../assets/light.css");
+
+
+:root {
+  --blue: rgb(var(--_primary-600));
+  --edge: #d9dfe9;
+  --ink: #12213c;
+  --muted: #56647a;
+  --link: rgb(var(--_primary-700));
+  --red: #d8243d;
+}

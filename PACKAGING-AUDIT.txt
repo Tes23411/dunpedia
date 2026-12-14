@@ -1,0 +1,9 @@
+DUNpedia checkpoint 13F — packaging audit
+Shapely 2.1.2
+Melaka: 28 seats; 211 geometries; 675,166 mapped electors; 0 Shapely-invalid; 2.027 MiB; SHA256 f02e7c126cb041fe789ea32f75fb794b5a5cf92f4271e01fd177880829e7d4b9
+Johor: 56 seats; 949 geometries; 2,703,175 mapped electors; 0 Shapely-invalid; 7.837 MiB; SHA256 a123958a578fe942c4a1ce8f043920912bd72af1dbb42428256437cf587021a3
+PHP syntax: PASS (9 files)
+JavaScript syntax: PASS (4 files)
+Live MySQL/HTTP and WebGL: not run (PDO MySQL unavailable; no local MySQL server or MapLibre binary).
+Windows batch execution: not run.
+MapLibre dependency download: deferred to laptop setup.

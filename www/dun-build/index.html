@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Ayer Keroh · DUNpedia</title>
+<link href="shared/base.css" rel="stylesheet"/>
+<link href="wiki/layout.css" rel="stylesheet"/>
+<link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet"/><link href="shared/map.css" rel="stylesheet"/></head>
+<body>
+<header><strong class="logo"><i>✓</i> DUN<span>pedia</span></strong><nav>Constituencies　 Polling districts　 Candidates　 Elections　 Parties　 Redelineation</nav>
+<input aria-label="Search" disabled="" placeholder="Search DUNpedia"/>
+<div class="state-links"><a href="index.html?state=Melaka">Melaka</a><a href="index.html?state=Johor">Johor</a><a href="editor.html">Editor</a></div></header>
+<main>
+<div class="trail">Constituencies　 /　 Melaka　 /　 N.16</div>
+<div class="title"><h1 id="title">Loading constituency...</h1>
+<select disabled="" id="seat"><option>N.16 Ayer Keroh</option></select>
+</div>
+<div class="columns">
+<aside class="contents"><b>Contents</b><p>Overview</p><p>Elected members</p><p>Polling districts</p><p>Demographics</p><p>Past turnout</p><p>Election results</p><p>References</p></aside>
+<article>
+<p id="intro">Loading electoral records...</p>
+<p id="summary"></p>
+<h2>Elected members</h2>
+<table><thead><tr><th>Election</th><th>Member</th><th>Party</th><th>Majority</th></tr></thead>
+<tbody id="members"></tbody></table>
+<h2>Polling districts</h2>
+<div id="districts"></div>
+<h2>Demographics</h2>
+<div id="charts"></div>
+<h2>Past turnout</h2>
+<div id="turnout"></div>
+<h2>Election results</h2>
+<div id="results"></div>
+<h2>References</h2><p>[1] Peninsular polling districts, 2018.<br/>[2] ElectionData.MY · State ballots, statistics and voter rolls.</p>
+</article>
+<aside class="facts"><strong id="identity">Loading...</strong>
+<div aria-label="Constituency map" class="district-map" id="inset"></div><p aria-live="polite" id="map-status">Loading map...</p>
+<div id="facts"></div>
+</aside>
+</div>
+</main>
+<script src="vendor/maplibre/maplibre-gl.js"></script><script src="shared/data.js"></script><script src="shared/map.js"></script><script src="wiki/app.js"></script></body>
+</html>
