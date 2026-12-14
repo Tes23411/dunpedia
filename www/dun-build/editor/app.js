@@ -51,9 +51,12 @@ function prepareEditorData(geojson) {
         )
         : { ...data.owners };
 
-        initialOwners = { ...owners };
+    initialOwners = { ...owners };
 
     revision = Number(data.revision ?? 0);
+    if (!Number.isSafeInteger(revision) || revision < 0 || revision > 4294967295) {
+        throw Error("Invalid draft revision");
+    }
 
     if (
         Object.keys(owners).length !==
@@ -116,20 +119,18 @@ function assignSeatColors() {
     });
 }
 
-function calculateTotals() {
+
+function calculateTotals(assignments = owners) {
 
     const totals = Object.fromEntries(
-        data.seats.map(s => [
-            s.code,
-            0
-        ])
+        data.seats.map(s => [s.code, 0])
     );
 
     for (const d of data.districts) {
 
-        const owner = owners[d.dm];
+        const owner = assignments[d.dm];
 
-        totals[owner] += d.voters;
+        totals[owner] += Number(d.voters);
     }
 
     return totals;
@@ -138,134 +139,58 @@ function calculateTotals() {
 function renderSeats() {
 
     const totals = calculateTotals();
-
-    const container = $("seats");
-
-    container.replaceChildren();
-
-    for (const s of data.seats) {
-
-        const btn = node("button", "");
-
-        btn.type = "button";
-
-        btn.style.borderLeftColor =
-            seatColors.get(s.code);
-
-        btn.append(
-
-            node("span", s.code + " " + s.name),
-
-            node("b", fmt(totals[s.code]))
-
-        );
-
-        btn.setAttribute(
-            "aria-pressed",
-            String(s.code === target)
-        );
-
-        btn.onclick = () => {
-
-            target = s.code;
-
-            renderSeats();
-
-            updateTargetHighlight();
-
-            $("status").textContent =
-                "Destination: " +
-                s.code + " " + s.name;
-        };
-
-        container.append(btn);
-    }
-
-    $("count").textContent =
-        data.seats.length + " seats";
-}function renderSeats() {
-
-    const totals = calculateTotals();
-
-    const container = $("seats");
-
-    container.replaceChildren();
-
-    for (const s of data.seats) {
-
-        const btn = node("button", "");
-
-        btn.type = "button";
-
-        btn.style.borderLeftColor =
-            seatColors.get(s.code);
-
-        btn.append(
-
-            node("span", s.code + " " + s.name),
-
-            node("b", fmt(totals[s.code]))
-
-        );
-
-        btn.setAttribute(
-            "aria-pressed",
-            String(s.code === target)
-        );
-
-        btn.onclick = () => {
-
-            target = s.code;
-
-            renderSeats();
-
-            updateTargetHighlight();
-
-            $("status").textContent =
-                "Destination: " +
-                s.code + " " + s.name;
-        };
-
-        container.append(btn);
-    }
-
-    $("count").textContent =
-        data.seats.length + " seats";
-}
-
-function renderSummary() {
-
-    const total = data.districts.reduce(
-        (sum, d) => sum + d.voters,
-        0
+    const total = Object.values(totals).reduce(
+        (sum, voters) => sum + voters, 0
     );
-
     const average = total / data.seats.length;
+    const container = $("seats");
 
-    const summary = $("editor-summary");
+    container.replaceChildren();
 
-    summary.replaceChildren();
+    for (const s of data.seats) {
+        const btn = node("button", "");
+        btn.type = "button";
+        btn.style.borderLeftColor = seatColors.get(s.code);
 
-    summary.append(
+        const label = node("span", s.code + " " + s.name);
+        label.className = "seat-label";
 
-        node("div",
-            "Constituencies: " +
-            fmt(data.seats.length)),
+        const deviation = electorateDeviation(totals[s.code], average);
+        const figures = node("span", "");
+        figures.className = "seat-figures";
 
-        node("div",
-            "Polling districts: " +
-            fmt(data.districts.length)),
+        const deviationText = node(
+            "small",
+            deviation === null ? "N/A" : signedNumber(deviation, 1) + "%"
+        );
 
-        node("div",
-            "Mapped electors: " +
-            fmt(total)),
+        if (deviation !== null) {
+            deviationText.className =
+                Math.abs(deviation) <= ELECTORATE_TOLERANCE
+                    ? "analytics-good"
+                    : "analytics-bad";
+        }
 
-        node("div",
-            "Average electorate: " +
-            fmt(Math.round(average)))
+        figures.append(node("b", fmt(totals[s.code])), deviationText);
+        btn.append(label, figures);
+        btn.setAttribute("aria-pressed", String(s.code === target));
 
-    );
+        btn.onclick = () => {
+            target = s.code;
+            renderSeats();
+            updateTargetHighlight();
+            $("status").textContent = "Destination: " + s.code + " " + s.name;
+        };
+
+        container.append(btn);
+    }
+
+    const count = $("count");
+    if (count) count.textContent = data.seats.length + " seats";
+
+    renderAnalytics();
 }
+
 
 function paintDistrict(dm) {
 
@@ -300,37 +225,6 @@ function updateTargetHighlight() {
         ]
     );
 }
-
-function showDistrictInfo(dm) {
-
-    const d = districtById.get(dm);
-
-    const owner = seatByCode.get(
-        owners[dm]
-    );
-
-    const info = $("selection-info");
-
-    info.replaceChildren();
-
-    info.append(
-
-        node("strong", d.name),
-
-        node("span", "DM: " + d.dm),
-
-        node("span", "Original: " + d.original),
-
-        node("span",
-            "Current: " +
-            owner.code + " " + owner.name),
-
-        node("span",
-            "Electors: " + fmt(d.voters))
-
-    );
-}
-
 
 function connectEditorHover() {
 
@@ -417,8 +311,6 @@ function initialiseEditorMap(geojson) {
 
         renderSeats();
 
-        renderSummary();
-
         editorMap.resize();
 
         const width = $("map").clientWidth;
@@ -441,6 +333,8 @@ function initialiseEditorMap(geojson) {
             }
         );
 
+        connectDraftControls();
+
         $("status").textContent =
             data.districts.length +
             " districts loaded · Revision " +
@@ -456,11 +350,15 @@ function updateDirtyState() {
 
     );
 
+    refreshDraftControls();
+
     return dirty;
 }
 
 
 function transferDistrict(dm) {
+
+    if (!draftReady || saving) return;
 
     // Verify that the district exists.
     if (!districtById.has(dm)) {
@@ -561,15 +459,15 @@ async function start() {
 
     $("plan").textContent = state + " draft";
 
-    document.querySelector(".tag").textContent =
-        state + " · 2018 boundaries";
+    const tag = document.querySelector(".tag");
+    if (tag) tag.textContent = state + " · 2018 boundaries";
 
     initialiseEditorMap(geojson);
 }
 
 window.addEventListener("beforeunload", event => {
 
-    if (!dirty) return;
+    if (!dirty && !saving) return;
 
     event.preventDefault();
 

@@ -1,44 +1,54 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<title>Melaka draft · DUNpedia</title>
-<link href="shared/base.css" rel="stylesheet"/>
-<link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet"/>
-<link href="shared/map.css" rel="stylesheet"/>
-<link href="editor/layout.css" rel="stylesheet"/></head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redelineation editor · DUNpedia</title>
+  <link rel="stylesheet" href="shared/base.css">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="shared/map.css">
+  <link rel="stylesheet" href="editor/layout.css">
+  <link rel="stylesheet" href="editor/analytics.css">
+</head>
 <body>
-<header><strong class="logo"><i>✓</i> DUN<span>pedia</span></strong> <b id="plan">Melaka draft</b><div class="actions"><button disabled="">Plans</button> <button disabled="">Undo</button> <button disabled="">Redo</button> <button class="blue" disabled="" id="save">Save draft</button></div></header>
+<header>
+  <strong class="logo"><i>✓</i> DUN<span>pedia</span></strong>
+  <b id="plan">Loading draft...</b>
+  <div class="actions">
+    <button type="button" disabled>Plans</button>
+    <button type="button" disabled>Undo</button>
+    <button type="button" disabled>Redo</button>
+    <button type="button" id="reset" disabled>Reset to original</button>
+    <button type="button" disabled class="blue" id="save">Save draft</button>
+  </div>
+</header>
 <main>
-<div id="map" class="district-map"></div>
-<div class="tag">Melaka · 2018 boundaries</div>
-<aside class="tools">
-<h2>Tools &amp; analytics</h2>
-<h3>Edit selection</h3>
-<div class="pair"><button disabled="">Select seat</button><button disabled="">Pan map</button></div>
-<h3>Reassign polling district</h3><div id="selection-info">Direct map transfers will be added in Step 15.</div><div id="editor-summary">Electorate data pending Step 14.</div>
-
-
-
-<h3>Draft analytics</h3>
-<div class="pair" id="metrics">Pending implementation</div>
-<p id="coverage">Analytics pending Step 16</p>
-<h3>Deviation from average</h3>
-<div id="balance">Pending implementation</div>
-<h3>Rural weightage</h3><p>Classification unavailable</p>
-</aside>
-<aside class="list"><h2>Constituencies</h2>
-<div class="counter"><button disabled="">−</button><b id="count">Seats pending</b><button disabled="">+</button></div>
-<input aria-label="Find constituency" disabled="" placeholder="Find constituency"/>
-<div id="seats">Pending implementation</div>
-</aside>
-<div id="status">Design only — Step 14 not started</div>
+  <div id="map" class="district-map" aria-label="Polling district map"></div>
+  <div class="tag">Loading boundaries...</div>
+  <aside class="tools">
+    <h2>Tools &amp; analytics</h2>
+    <h3>Edit selection</h3>
+    <p>Select a destination constituency, then click a polling district to transfer it.</p>
+    <div id="selection-info">Hover over a polling district.</div>
+    <div id="editor-summary">Loading electorate data...</div>
+  </aside>
+  <aside class="list">
+    <h2>Constituencies</h2>
+    <div class="counter">
+      <button type="button" disabled>−</button>
+      <b id="count">Loading seats...</b>
+      <button type="button" disabled>+</button>
+    </div>
+    <input disabled placeholder="Find constituency" aria-label="Find constituency">
+    <div id="seats"></div>
+  </aside>
+  <div id="status" aria-live="polite">Loading editor...</div>
 </main>
 <script src="vendor/maplibre/maplibre-gl.js"></script>
 <script src="shared/data.js"></script>
 <script src="shared/map.js"></script>
+<script src="editor/analytics.js"></script>
+<script src="editor/draft.js"></script>
 <script src="editor/app.js"></script>
 </body>
 </html>
