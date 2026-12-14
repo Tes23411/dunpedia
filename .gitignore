@@ -44,3 +44,15 @@ Thumbs.db
 !/install-maplibre.bat
 !/start-local.bat
 !/verify.bat
+# Unused geometry repair output
+/dun-private/geometry/Johor_repaired.geojson
+
+# Original geometry dataset
+/dun-private/geometry/peninsular_2018_dm.geojson
+
+# Private database configuration
+/dun-private/db.php
+
+# Python cache
+__pycache__/
+*.pyc
