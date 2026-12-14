@@ -6,12 +6,13 @@
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <title>Melaka draft · DUNpedia</title>
 <link href="shared/base.css" rel="stylesheet"/>
-<link href="editor/layout.css" rel="stylesheet"/>
-</head>
+<link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet"/>
+<link href="shared/map.css" rel="stylesheet"/>
+<link href="editor/layout.css" rel="stylesheet"/></head>
 <body>
 <header><strong class="logo"><i>✓</i> DUN<span>pedia</span></strong> <b id="plan">Melaka draft</b><div class="actions"><button disabled="">Plans</button> <button disabled="">Undo</button> <button disabled="">Redo</button> <button class="blue" disabled="" id="save">Save draft</button></div></header>
 <main>
-<div id="map"><img alt="Melaka polling districts" src="editor/Melaka.svg"/></div>
+<div id="map" class="district-map"></div>
 <div class="tag">Melaka · 2018 boundaries</div>
 <aside class="tools">
 <h2>Tools &amp; analytics</h2>
@@ -35,5 +36,9 @@
 </aside>
 <div id="status">Design only — Step 14 not started</div>
 </main>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="shared/data.js"></script>
+<script src="shared/map.js"></script>
+<script src="editor/app.js"></script>
 </body>
 </html>
