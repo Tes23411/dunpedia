@@ -35,10 +35,20 @@
   <aside class="list">
     <h2>Constituencies</h2>
     <div class="counter">
-      <button type="button" disabled>−</button>
-      <b id="count">Loading seats...</b>
-      <button type="button" disabled>+</button>
+        <button type="button"
+                id="remove-seat"
+                aria-label="Dissolve constituency"
+                disabled>−</button>
+        <b id="count">Loading seats...</b>
+        <button type="button"
+                id="add-seat"
+                aria-label="Create constituency"
+                disabled>+</button>
     </div>
+
+    <button type="button" id="rename-seat" disabled>
+        Rename selected constituency
+    </button>
     <input disabled placeholder="Find constituency" aria-label="Find constituency">
     <div id="seats"></div>
   </aside>
@@ -47,8 +57,9 @@
 <script src="vendor/maplibre/maplibre-gl.js"></script>
 <script src="shared/data.js"></script>
 <script src="shared/map.js"></script>
-<script src="editor/analytics.js"></script>
-<script src="editor/draft.js"></script>
-<script src="editor/app.js"></script>
+<script src="editor/analytics.js?v=18"></script>
+<script src="editor/seats.js?v=18"></script>
+<script src="editor/draft.js?v=18"></script>
+<script src="editor/app.js?v=18"></script>
 </body>
 </html>

@@ -34,6 +34,7 @@ if (!is_object($body)) {
 $region = $body->region ?? null;
 $revision = $body->revision ?? null;
 $owners = $body->owners ?? null;
+$proposedSeats = $body->seats ?? null;
 
 if (!in_array($region, ['Melaka', 'Johor'], true) ||
     !is_int($revision) || $revision < 0 ||
@@ -43,12 +44,64 @@ if (!in_array($region, ['Melaka', 'Johor'], true) ||
 
 $owners = (array) $owners;
 
+if (
+    !is_array($proposedSeats) ||
+    count($proposedSeats) < 1 ||
+    count($proposedSeats) > 99
+) {
+    fail(400, 'Invalid constituency count');
+}
+
+$codes = [];
+
+$validatedSeats = [];
+
+foreach ($proposedSeats as $seat) {
+
+    if (!is_object($seat)) {
+        fail(400, 'Invalid constituency');
+    }
+
+    $code = $seat->code ?? null;
+    $name = $seat->name ?? null;
+
+    if (
+        !is_string($code) ||
+        !preg_match(
+            '/\AN\.(0[1-9]|[1-9][0-9])\z/',
+            $code
+        )
+    ) {
+        fail(400, 'Invalid constituency code');
+    }
+
+    if (in_array($code, $codes, true)) {
+        fail(400, 'Duplicate constituency code');
+    }
+
+    if (!is_string($name)) {
+        fail(400, 'Invalid constituency name');
+    }
+
+    $name = trim($name);
+
+    if (
+        !preg_match('/\A.{1,120}\z/u', $name) ||
+        preg_match('/[\x00-\x1F\x7F]/u', $name)
+    ) {
+        fail(400, 'Invalid constituency name');
+    }
+
+    $codes[] = $code;
+
+    $validatedSeats[] = [
+        'code' => $code,
+        'name' => $name
+    ];
+}
+
 try {
     require dirname(__DIR__, 3) . '/dun-private/db.php';
-
-    $q = $db->prepare('SELECT code FROM seat WHERE region = ?');
-    $q->execute([$region]);
-    $codes = $q->fetchAll(PDO::FETCH_COLUMN);
 
     $q = $db->prepare('SELECT dm FROM district WHERE region = ?');
     $q->execute([$region]);
@@ -67,13 +120,25 @@ try {
 
     $json = json_encode((object) $owners, JSON_THROW_ON_ERROR);
 
+    $seatsJson = json_encode(
+        $validatedSeats,
+        JSON_THROW_ON_ERROR |
+        JSON_UNESCAPED_UNICODE
+    );
+
     if ($revision === 0) {
         try {
             $q = $db->prepare(
-                'INSERT INTO draft (region, owners, revision)
-                 VALUES (?, ?, 1)'
+                'INSERT INTO draft
+                (region, owners, proposed_seats, revision)
+                VALUES (?, ?, ?, 1)'
             );
-            $q->execute([$region, $json]);
+
+            $q->execute([
+                $region,
+                $json,
+                $seatsJson
+            ]);
         } catch (PDOException $e) {
             if ((int) ($e->errorInfo[1] ?? 0) === 1062) {
                 fail(409, 'Draft changed. Reload the editor.');
@@ -82,10 +147,20 @@ try {
         }
     } else {
         $q = $db->prepare(
-            'UPDATE draft SET owners = ?, revision = revision + 1
-             WHERE region = ? AND revision = ?'
+            'UPDATE draft
+            SET owners = ?,
+                proposed_seats = ?,
+                revision = revision + 1
+            WHERE region = ?
+            AND revision = ?'
         );
-        $q->execute([$json, $region, $revision]);
+
+        $q->execute([
+            $json,
+            $seatsJson,
+            $region,
+            $revision
+        ]);
 
         if ($q->rowCount() !== 1) {
             fail(409, 'Draft changed. Reload the editor.');

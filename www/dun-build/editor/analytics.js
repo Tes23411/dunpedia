@@ -229,7 +229,10 @@ function analyticsSeatName(row) {
 function renderAnalytics() {
 
     const baseline = calculateAnalytics(
-        calculateTotals(getBaselineOwners())
+        calculateTotals(
+            getBaselineOwners(),
+            data.seats
+        )
     );
 
     const proposed = calculateAnalytics(
@@ -301,6 +304,18 @@ function renderAnalytics() {
         "Original",
         "Proposed"
     ], true);
+
+    addRow([
+        "Constituencies",
+        baseline.seatCount,
+        proposed.seatCount
+    ]);
+
+    addRow([
+        "Average electorate",
+        fmt(Math.round(baseline.average)),
+        fmt(Math.round(proposed.average))
+    ]);
 
     addRow([
         "Malapportionment",
@@ -375,14 +390,12 @@ function renderAnalytics() {
         );
     }
 
-    // Electorate distribution
     renderDistribution(
         panel,
         baseline,
         proposed
     );
 
-    // Selected constituency
     renderSelectedAnalytics(
         panel,
         baseline,
@@ -472,6 +485,7 @@ function renderDistribution(
 }
 
 
+
 function renderSelectedAnalytics(
     panel,
     baseline,
@@ -486,10 +500,10 @@ function renderSelectedAnalytics(
         row => row.code === target
     );
 
-    if (!original || !current) return;
+    if (!current) return;
 
     const difference =
-        current.voters - original.voters;
+        current.voters - (original?.voters ?? 0);
 
     panel.append(
 
@@ -499,12 +513,12 @@ function renderSelectedAnalytics(
             analyticsSeatName(current)),
 
         node("div",
-            "Original: " +
-            fmt(original.voters)),
+            original
+                ? "Original: " + fmt(original.voters)
+                : "New constituency"),
 
         node("div",
-            "Proposed: " +
-            fmt(current.voters)),
+            "Proposed: " + fmt(current.voters)),
 
         node("div",
             "Electorate change: " +
@@ -512,18 +526,27 @@ function renderSelectedAnalytics(
 
         node("div",
             "Original deviation: " +
-            (original.deviation === null
-                ? "N/A"
-                : signedNumber(
+            (
+                original?.deviation != null
+
+                ? signedNumber(
                     original.deviation, 2
-                ) + "%")),
+                  ) + "%"
+
+                : "N/A"
+            )),
 
         node("div",
             "Proposed deviation: " +
-            (current.deviation === null
-                ? "N/A"
-                : signedNumber(
+            (
+                current.deviation !== null
+
+                ? signedNumber(
                     current.deviation, 2
-                ) + "%"))
+                  ) + "%"
+
+                : "N/A"
+            ))
     );
 }
+

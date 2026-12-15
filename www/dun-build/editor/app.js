@@ -10,16 +10,34 @@ const seatByCode = new Map();
 const seatColors = new Map();
 
 let initialOwners;
+let proposedSeats = [];
+let initialSeats = [];
 
 let transferHistory = new Map();
 
 let dirty = false;
+let hovered = null;
 
 function prepareEditorData(geojson) {
 
-    for (const s of data.seats) {
-        seatByCode.set(s.code, s);
+    const originalCodes = new Set(
+        data.seats.map(s => s.code)
+    );
+
+    if (
+        !data.seats.length ||
+        originalCodes.size !== data.seats.length
+    ) {
+        throw Error("Invalid original constituency list");
     }
+
+    proposedSeats = copySeats(
+        data.draftSeats ?? data.seats
+    );
+
+    rebuildSeatIndex();
+
+    initialSeats = copySeats(proposedSeats);
 
     for (const d of data.districts) {
 
@@ -36,10 +54,9 @@ function prepareEditorData(geojson) {
     }
 
     if (
-        seatByCode.size !== data.seats.length ||
         districtById.size !== data.districts.length
     ) {
-        throw Error("Duplicate electoral records");
+        throw Error("Duplicate polling district records");
     }
 
     owners = data.owners == null
@@ -68,7 +85,7 @@ function prepareEditorData(geojson) {
     for (const d of data.districts) {
 
         if (
-            !seatByCode.has(d.original) ||
+            !originalCodes.has(d.original) ||
             !Object.hasOwn(owners, d.dm) ||
             !seatByCode.has(owners[d.dm])
         ) {
@@ -101,34 +118,51 @@ function prepareEditorData(geojson) {
 
     target = seatByCode.has("N.17")
         ? "N.17"
-        : data.seats[0].code;
+        : proposedSeats[0].code;
 }
 
 function assignSeatColors() {
 
-    data.seats.forEach((seat, index) => {
+    seatColors.clear();
 
-        const hue = Math.round(
-            index * 137.508 % 360
+    for (const seat of proposedSeats) {
+
+        const number = Number(
+            seat.code.slice(2)
         );
 
-        const color =
-            `hsl(${hue}, 65%, 60%)`;
+        const hue = Math.round(
+            (number - 1) * 137.508 % 360
+        );
 
-        seatColors.set(seat.code, color);
-    });
+        seatColors.set(
+            seat.code,
+            `hsl(${hue}, 65%, 60%)`
+        );
+    }
 }
 
 
-function calculateTotals(assignments = owners) {
+function calculateTotals(
+    assignments = owners,
+    seats = proposedSeats
+) {
 
     const totals = Object.fromEntries(
-        data.seats.map(s => [s.code, 0])
+        seats.map(s => [s.code, 0])
     );
 
     for (const d of data.districts) {
 
         const owner = assignments[d.dm];
+
+        if (!Object.hasOwn(totals, owner)) {
+
+            throw Error(
+                "Invalid district assignment: " +
+                d.dm
+            );
+        }
 
         totals[owner] += Number(d.voters);
     }
@@ -142,12 +176,12 @@ function renderSeats() {
     const total = Object.values(totals).reduce(
         (sum, voters) => sum + voters, 0
     );
-    const average = total / data.seats.length;
+    const average = total / proposedSeats.length;
     const container = $("seats");
 
     container.replaceChildren();
 
-    for (const s of data.seats) {
+    for (const s of proposedSeats) {
         const btn = node("button", "");
         btn.type = "button";
         btn.style.borderLeftColor = seatColors.get(s.code);
@@ -186,7 +220,7 @@ function renderSeats() {
     }
 
     const count = $("count");
-    if (count) count.textContent = data.seats.length + " seats";
+    if (count) count.textContent = proposedSeats.length + " seats";
 
     renderAnalytics();
 }
@@ -227,8 +261,6 @@ function updateTargetHighlight() {
 }
 
 function connectEditorHover() {
-
-    let hovered = null;
 
     editorMap.on(
         "mousemove",
@@ -284,71 +316,85 @@ function initialiseEditorMap(geojson) {
     });
 
     editorMap.once("load", () => {
-
-        editorMap.setPaintProperty(
-            "district-fill",
-            "fill-color",
-            [
-                "to-color",
+        try {
+            editorMap.setPaintProperty(
+                "district-fill",
+                "fill-color",
                 [
-                    "coalesce",
-                    ["feature-state", "color"],
-                    "#94a3b8"
+                    "to-color",
+                    [
+                        "coalesce",
+                        ["feature-state", "color"],
+                        "#94a3b8"
+                    ]
                 ]
-            ]
-        );
+            );
 
-        for (const d of data.districts) {
+            for (const d of data.districts) {
 
-            paintDistrict(d.dm);
+                paintDistrict(d.dm);
+            }
+
+            updateTargetHighlight();
+
+            renderSeats();
+
+            connectDraftControls();
+
+            connectEditorHover();
+
+            connectEditorTransfers();
+
+            console.log("Editor initialization successful");
+
+            editorMap.resize();
+
+            const width = $("map").clientWidth;
+
+            const padding = window.innerWidth > 980
+                ? {
+                    left: Math.round(width * 0.25),
+                    right: Math.round(width * 0.24),
+                    top: 55,
+                    bottom: 55
+                }
+                : 30;
+
+            editorMap.fitBounds(
+                geometryBounds(geojson),
+                {
+                    padding,
+                    maxZoom: 14,
+                    duration: 0
+                }
+            );
+
+            $("status").textContent =
+                data.districts.length +
+                " districts loaded · Revision " +
+                revision;
+        } catch (err) {
+            console.error("Editor initialization failed:", err);
+            $("status").textContent = "Editor initialization failed: " + err.message;
         }
-
-        updateTargetHighlight();
-
-        connectEditorHover();
-
-        connectEditorTransfers();
-
-        renderSeats();
-
-        editorMap.resize();
-
-        const width = $("map").clientWidth;
-
-        const padding = window.innerWidth > 980
-            ? {
-                left: Math.round(width * 0.25),
-                right: Math.round(width * 0.24),
-                top: 55,
-                bottom: 55
-            }
-            : 30;
-
-        editorMap.fitBounds(
-            geometryBounds(geojson),
-            {
-                padding,
-                maxZoom: 14,
-                duration: 0
-            }
-        );
-
-        connectDraftControls();
-
-        $("status").textContent =
-            data.districts.length +
-            " districts loaded · Revision " +
-            revision;
     });
 }
 
 function updateDirtyState() {
 
-    dirty = data.districts.some(d =>
+    const ownershipChanged =
+        data.districts.some(d =>
 
-        owners[d.dm] !== initialOwners[d.dm]
+            owners[d.dm] !== initialOwners[d.dm]
 
-    );
+        );
+
+    const seatsChanged =
+
+        JSON.stringify(proposedSeats) !==
+        JSON.stringify(initialSeats);
+
+    dirty = ownershipChanged || seatsChanged;
 
     refreshDraftControls();
 
