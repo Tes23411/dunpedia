@@ -1,106 +1,157 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Redelineation editor · DUNpedia</title>
-  <link rel="stylesheet" href="shared/base.css">
-  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="shared/map.css">
-  <link rel="stylesheet" href="editor/layout.css">
-  <link rel="stylesheet" href="editor/analytics.css">
-  <link rel="stylesheet" href="editor/simulation.css">
-</head>
-<body>
-<header>
-  <strong class="logo"><i>✓</i> DUN<span>pedia</span></strong>
-  <b id="plan">Loading draft...</b>
-  <div class="actions">
-    <button type="button" disabled>Plans</button>
-    <button type="button" disabled>Undo</button>
-    <button type="button" disabled>Redo</button>
-    <button type="button" id="reset" disabled>Reset to original</button>
-    <button type="button" disabled class="blue" id="save">Save draft</button>
-  </div>
-</header>
-<main>
-  <div id="map" class="district-map" aria-label="Polling district map"></div>
-  <div class="tag">Loading boundaries...</div>
-  <aside class="tools">
-    <h2>Tools &amp; analytics</h2>
-    <h3>Edit selection</h3>
-    <p>Select a destination constituency, then click a polling district to transfer it.</p>
-    <div id="selection-info">Hover over a polling district.</div>
-    <div id="editor-summary">Loading electorate data...</div>
-    <section id="simulation-panel">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Redelineation editor · DUNpedia</title>
+        <link rel="stylesheet" href="shared/base.css" />
+        <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" />
+        <link rel="stylesheet" href="shared/map.css" />
+        <link rel="stylesheet" href="editor/layout.css" />
+        <link rel="stylesheet" href="editor/analytics.css" />
+        <link rel="stylesheet" href="editor/simulation.css" />
+        <link rel="stylesheet" href="shared/ui.css?v=33" />
+        <meta name="referrer" content="no-referrer" />
+    </head>
+    <body class="editor-page">
+        <header>
+            <strong class="logo"><i>✓</i> DUN<span>pedia</span></strong>
+            <b id="plan">Loading draft...</b>
+            <div class="actions">
+                <select id="editor-state" aria-label="Boundary dataset">
+                    <option>Melaka</option>
+                    <option>Johor</option>
+                </select>
+                <a id="back-to-wiki" class="ui-button">Wiki</a
+                ><a id="workspace-link" class="ui-button">My Maps</a>
+                <span id="draft-indicator" role="status">Loading…</span>
+                <button id="reset" type="button" class="ui-button" disabled>Reset</button
+                ><button id="save-copy" type="button" class="ui-button" disabled>Save copy</button>
+                <button id="save" type="button" class="ui-button primary" disabled>Save</button
+                ><button id="share-plan" type="button" class="ui-button" disabled>Share</button>
+            </div>
+        </header>
+        <main>
+            <div id="map" class="district-map" aria-label="Polling district map"></div>
+            <div class="tag">Loading boundaries...</div>
+            <div class="mobile-panel-controls">
+                <button
+                    id="toggle-tools"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="tools-panel"
+                >
+                    Analytics</button
+                ><button
+                    id="toggle-seats"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls="seats-panel"
+                >
+                    Constituencies
+                </button>
+            </div>
+            <aside class="tools" id="tools-panel">
+                <h2>Tools &amp; analytics</h2>
+                <h3>Edit selection</h3>
+                <p>
+                    Select a destination constituency, then click a polling district to transfer it.
+                </p>
+                <div id="selection-info">Hover over a polling district.</div>
+                <div id="validation-status" class="validation-status">Checking geography…</div>
+                <button id="report-open" type="button" class="ui-button">Comparison report</button>
+                <div class="analytics-tabs">
+                    <button type="button" id="tab-electorate" aria-pressed="true">Electorate</button
+                    ><button type="button" id="tab-election" aria-pressed="false">Election</button>
+                </div>
+                <div id="editor-summary">Loading electorate data...</div>
+                <section id="simulation-panel" hidden>
+                    <h2>Election simulation</h2>
 
-      <h2>Election simulation</h2>
+                    <label for="simulation-year"> Election </label>
 
-      <label for="simulation-year">
-          Election
-      </label>
+                    <select id="simulation-year" disabled>
+                        <option value="2018">2018</option>
+                    </select>
 
-      <select id="simulation-year" disabled>
-          <option value="2018">2018</option>
-      </select>
+                    <label for="simulation-group"> Aggregate by </label>
 
-      <label for="simulation-group">
-          Aggregate by
-      </label>
+                    <select id="simulation-group">
+                        <option value="party">Political party</option>
 
-      <select id="simulation-group">
+                        <option value="coalition">Coalition</option>
 
-          <option value="party">
-              Political party
-          </option>
+                        <option value="ballot">Ballot affiliation</option>
+                    </select>
 
-          <option value="coalition">
-              Coalition
-          </option>
+                    <p id="simulation-status">Loading historical results...</p>
 
-          <option value="ballot">
-              Ballot affiliation
-          </option>
-
-      </select>
-
-      <p id="simulation-status">
-          Loading historical results...
-      </p>
-
-      <div id="simulation-results"></div>
-
-  </section>
-  </aside>
-  <aside class="list">
-    <h2>Constituencies</h2>
-    <div class="counter">
-        <button type="button"
-                id="remove-seat"
-                aria-label="Dissolve constituency"
-                disabled>−</button>
-        <b id="count">Loading seats...</b>
-        <button type="button"
-                id="add-seat"
-                aria-label="Create constituency"
-                disabled>+</button>
-    </div>
-
-    <button type="button" id="rename-seat" disabled>
-        Rename selected constituency
-    </button>
-    <input disabled placeholder="Find constituency" aria-label="Find constituency">
-    <div id="seats"></div>
-  </aside>
-  <div id="status" aria-live="polite">Loading editor...</div>
-</main>
-<script src="vendor/maplibre/maplibre-gl.js"></script>
-<script src="shared/data.js"></script>
-<script src="shared/map.js"></script>
-<script src="editor/analytics.js?v=19"></script>
-<script src="editor/seats.js?v=19"></script>
-<script src="editor/draft.js?v=19"></script>
-<script src="editor/simulation.js?v=19"></script>
-<script src="editor/app.js?v=19"></script>
-</body>
+                    <div id="simulation-results"></div>
+                </section>
+            </aside>
+            <aside class="list" id="seats-panel">
+                <h2>Constituencies</h2>
+                <div class="seat-toolbar">
+                    <b id="count">Loading seats…</b
+                    ><button id="add-seat" type="button" class="ui-button primary" disabled>
+                        Add seat
+                    </button>
+                </div>
+                <div class="seat-toolbar">
+                    <button id="rename-seat" type="button" class="ui-button" disabled>Rename</button
+                    ><button id="remove-seat" type="button" class="ui-button danger" disabled>
+                        Dissolve
+                    </button>
+                </div>
+                <input
+                    id="seat-search"
+                    type="search"
+                    class="ui-input"
+                    placeholder="Find constituency"
+                    aria-label="Find constituency"
+                    disabled
+                />
+                <p id="seat-search-empty" hidden>No matching seats.</p>
+                <div id="seats"></div>
+            </aside>
+            <div id="status" aria-live="polite">Loading editor...</div>
+        </main>
+        <dialog id="seat-dialog" class="ui-dialog" aria-labelledby="seat-dialog-title">
+            <form id="seat-dialog-form">
+                <h2 id="seat-dialog-title"></h2>
+                <p id="seat-dialog-description"></p>
+                <label id="seat-dialog-name-label" for="seat-dialog-name">Name</label
+                ><input id="seat-dialog-name" class="ui-input" /><label
+                    id="seat-dialog-destination-label"
+                    for="seat-dialog-destination"
+                    >Destination</label
+                ><select id="seat-dialog-destination" class="ui-input"></select>
+                <p id="seat-dialog-error" role="alert"></p>
+                <div class="dialog-actions">
+                    <button type="button" id="seat-dialog-cancel" class="ui-button">Cancel</button
+                    ><button type="submit" id="seat-dialog-confirm" class="ui-button primary">
+                        Confirm
+                    </button>
+                </div>
+            </form>
+        </dialog>
+        <dialog id="report-dialog" class="ui-dialog report-dialog">
+            <div class="dialog-actions">
+                <button id="report-print" type="button" class="ui-button">Print report</button
+                ><button id="report-close" type="button" class="ui-button">Close</button>
+            </div>
+            <div id="report-content"></div>
+        </dialog>
+        <script src="vendor/maplibre/maplibre-gl.js"></script>
+        <script src="shared/data.js"></script>
+        <script src="shared/navigation.js?v=33"></script>
+        <script src="shared/account.js?v=33"></script>
+        <script src="shared/map.js?v=33"></script>
+        <script src="editor/analytics.js?v=33"></script>
+        <script src="editor/seats.js?v=33"></script>
+        <script src="editor/draft.js?v=33"></script>
+        <script src="editor/simulation.js?v=33"></script>
+        <script src="editor/ui.js?v=33"></script>
+        <script src="editor/app.js?v=33"></script>
+    </body>
 </html>

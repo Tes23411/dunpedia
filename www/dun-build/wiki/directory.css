@@ -1,0 +1,219 @@
+
+.directory-page {
+    margin: 0;
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+    background: #f5f7fa;
+    color: #172033;
+}
+
+.directory-page *,
+.directory-page *::before,
+.directory-page *::after {
+    box-sizing: border-box;
+}
+
+.directory-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 24px;
+    padding: 16px 24px;
+    background: white;
+    border-bottom: 1px solid #dce3eb;
+}
+
+.wiki-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.wiki-nav a {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.wiki-nav a:hover {
+    color: #2865bb;
+}
+
+.directory-layout {
+    position: static;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    height: auto;
+    overflow: visible;
+}
+
+.directory-sidebar {
+    position: static;
+    width: auto;
+    background: white;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.directory-sidebar a {
+    display: block;
+    padding: 10px;
+    margin: 3px 0;
+    border-radius: 5px;
+    text-decoration: none;
+    color: #475569;
+}
+
+.directory-sidebar a:hover {
+    background: #eff6ff;
+    color: #2865bb;
+}
+
+.directory-sidebar h3 {
+    margin: 14px 0 8px;
+    font-size: 14px;
+}
+
+.directory-sidebar select {
+    width: 100%;
+    padding: 8px;
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.directory-article {
+    position: static;
+    min-width: 0;
+    background: white;
+    border: 1px solid #dce3eb;
+    border-radius: 10px;
+    padding: 28px;
+}
+
+.directory-article h1 {
+    margin: 12px 0 20px;
+    font-size: 30px;
+    font-weight: 650;
+}
+
+.directory-article h2 {
+    margin: 28px 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #dce3eb;
+    font-size: 20px;
+}
+
+.directory-article a {
+    color: #2865bb;
+    text-decoration: none;
+}
+
+.directory-article a:hover {
+    text-decoration: underline;
+}
+
+#directory-breadcrumb,
+.directory-muted {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.directory-search {
+    display: block;
+    width: 100%;
+    max-width: 650px;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font: inherit;
+}
+
+.directory-search:focus {
+    border-color: #2865bb;
+    outline: 2px solid #dbeafe;
+}
+
+.directory-entry {
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.directory-entry h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.directory-entry p {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+}
+
+.directory-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin: 12px 0;
+}
+
+.directory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.directory-table th,
+.directory-table td {
+    padding: 11px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.directory-table th {
+    background: #f1f5f9;
+    font-weight: 600;
+}
+
+.directory-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.district-election {
+    margin: 24px 0;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #dce3eb;
+}
+
+@media (max-width: 760px) {
+
+    .directory-layout {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+    }
+
+    .directory-article {
+        padding: 18px;
+    }
+
+    .directory-article h1 {
+        font-size: 24px;
+    }
+
+    .wiki-nav {
+        gap: 12px;
+    }
+}

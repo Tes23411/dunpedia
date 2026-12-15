@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Directory · DUNpedia</title>
+        <link rel="stylesheet" href="shared/base.css" />
+        <link rel="stylesheet" href="wiki/directory.css" />
+        <link href="shared/ui.css?v=33" rel="stylesheet" />
+        <meta name="referrer" content="no-referrer" />
+    </head>
+    <body class="directory-page">
+        <header class="directory-header">
+            <strong class="logo"><i>✓</i> DUN<span>pedia</span></strong>
+            <nav id="wiki-nav" class="wiki-nav"></nav>
+            <form action="directory.html" method="get" class="wiki-search-form">
+                <input type="hidden" name="type" value="search" /><input
+                    type="hidden"
+                    class="search-state"
+                    name="state"
+                /><input
+                    type="search"
+                    name="q"
+                    placeholder="Search DUNpedia"
+                    aria-label="Search DUNpedia"
+                />
+            </form>
+        </header>
+        <main class="directory-layout">
+            <aside class="directory-sidebar">
+                <h3>Browse DUNpedia</h3>
+                <a id="browse-candidates">Candidates</a>
+                <a id="browse-parties">Political parties</a>
+                <a id="browse-districts">Polling districts</a>
+                <h3><label for="directory-state">State</label></h3>
+                <select id="directory-state">
+                    <option>Melaka</option>
+                    <option>Johor</option>
+                </select>
+            </aside>
+            <article class="directory-article">
+                <div id="directory-breadcrumb"></div>
+                <h1 id="directory-title">Loading directory...</h1>
+                <div id="directory-content"></div>
+            </article>
+        </main>
+        <script src="shared/data.js"></script>
+        <script src="shared/navigation.js?v=33"></script>
+        <script src="wiki/directory.js?v=33"></script>
+    </body>
+</html>

@@ -1,122 +1,93 @@
-let saving = false;
-let draftConflict = false;
-let draftReady = false;
-
+let saving = false,
+    draftConflict = false,
+    draftReady = false;
 function refreshDraftControls() {
-    $("save").disabled = !draftReady || saving || draftConflict || !dirty;
+    $("save").disabled =
+        !draftReady || saving || draftConflict || (!dirty && activePlanId !== null);
     $("reset").disabled = !draftReady || saving;
-    $("save").textContent = saving ? "Saving..." : "Save draft";
-
-    $("add-seat").disabled =
-        !draftReady ||
-        saving ||
-        !getNextSeatCode();
-
-    $("remove-seat").disabled =
-        !draftReady ||
-        saving ||
-        proposedSeats.length <= 1;
-
-    $("rename-seat").disabled =
-        !draftReady || saving;
+    $("add-seat").disabled = !draftReady || saving || !getNextSeatCode();
+    $("remove-seat").disabled = !draftReady || saving || proposedSeats.length <= 1;
+    $("rename-seat").disabled = !draftReady || saving;
+    $("share-plan").disabled = !draftReady || saving;
+    $("save-copy").disabled = !draftReady || saving;
+    updateDraftIndicator();
 }
-
 function connectDraftControls() {
-
-    $("save").onclick = saveDraft;
-
+    $("save").onclick = () => saveDraft();
+    $("save-copy").onclick = () => saveDraft(true);
     $("reset").onclick = resetDraft;
-
     $("add-seat").onclick = createSeat;
-
     $("remove-seat").onclick = dissolveSeat;
-
     $("rename-seat").onclick = renameSeat;
-
     draftReady = true;
-
     refreshDraftControls();
-
-    console.log("Draft controls initialized");
 }
-
-async function saveDraft() {
-    if (!draftReady || saving || draftConflict || !dirty) return;
-
-    const snapshot = { ...owners };
-    const seatsSnapshot = copySeats(proposedSeats);
-    const savedRevision = revision;
+async function saveDraft(copy = false) {
+    if (!draftReady || saving || (!copy && (draftConflict || (!dirty && activePlanId !== null))))
+        return;
     saving = true;
     refreshDraftControls();
-    $("status").textContent = "Saving draft...";
-
     try {
-        const res = await fetch("api/save.php", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "X-DUNpedia": "practice"
-            },
-            body: JSON.stringify({
-                region: state,
-                owners: snapshot,
-                seats: seatsSnapshot,
-                revision: savedRevision
-            })
+        await getSession();
+        if (!accountSession.user) {
+            retainForAuth();
+            return;
+        }
+        const snapshot = { ...owners },
+            seatsSnapshot = copySeats(proposedSeats),
+            id = copy ? null : activePlanId;
+        let name = activePlanName || state + " draft";
+        if (id === null) {
+            name = await openSeatDialog({
+                title: "Save new plan",
+                description: "Choose a name for your independent saved map.",
+                value: copy ? name + " copy" : name,
+                confirmText: "Save plan",
+            });
+            if (name === null) return;
+        }
+        $("status").textContent = "Saving plan…";
+        const result = await apiRequest("save.php", {
+            planId: id,
+            region: state,
+            name,
+            owners: snapshot,
+            seats: seatsSnapshot,
+            revision: id === null ? 0 : revision,
         });
-
-        if (res.status === 409) {
-            draftConflict = true;
-            throw Error("Draft changed elsewhere. Reload to get the latest saved version; unsaved edits will be lost.");
-        }
-
-        const result = await res.json();
-        if (!res.ok) throw Error(result.error || "Save failed: " + res.status);
-        if (result.revision !== savedRevision + 1) {
-            throw Error("Unexpected revision. Verify the saved draft before retrying.");
-        }
-
+        activePlanId = result.planId;
+        activePlanName = result.name;
         revision = result.revision;
-        initialOwners = { ...snapshot };
+        draftConflict = false;
+        initialOwners = snapshot;
         initialSeats = copySeats(seatsSnapshot);
         transferHistory.clear();
         updateDirtyState();
+        $("plan").textContent = activePlanName;
+        try {
+            sessionStorage.removeItem(pendingKey);
+        } catch (e) {
+            console.warn(e);
+        }
+        history.replaceState(null, "", pageUrl("editor.html", { state, plan: activePlanId }));
         $("status").textContent = "Saved revision " + revision;
-
-    } catch (err) {
-        console.error(err);
-        $("status").textContent = err.message;
+    } catch (e) {
+        if (e.status === 409) draftConflict = true;
+        console.error(e);
+        $("status").textContent = e.message;
     } finally {
         saving = false;
         refreshDraftControls();
     }
 }
-
 function resetDraft() {
     if (!draftReady || saving) return;
-
+    if (
+        !confirm("Restore published constituency names and assignments? Save afterward to persist.")
+    )
+        return;
     owners = getBaselineOwners();
     proposedSeats = copySeats(data.seats);
-        rebuildSeatIndex();
-        assignSeatColors();
-        if (!seatByCode.has(target)) {
-            target = proposedSeats[0].code;
-        }
-    transferHistory.clear();
-
-    for (const d of data.districts) {
-        paintDistrict(d.dm);
-    }
-
-    updateTargetHighlight();
-    renderSeats();
-    hovered = null;
-    $("selection-info").textContent = "Hover over a polling district.";
-    updateDirtyState();
-    $("status").textContent = dirty
-        ? "Original boundaries restored locally. Save draft to keep the reset."
-        : "Original boundaries restored. No unsaved changes.";
-    if (draftConflict) {
-        $("status").textContent += " Reload required before saving.";
-    }
+    refreshSeatStructure();
+    $("status").textContent = "Published boundaries restored locally.";
 }

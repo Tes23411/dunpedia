@@ -1,3 +1,4 @@
+let originalAnalytics=null;
 
 const ELECTORATE_TOLERANCE = 5;
 
@@ -227,13 +228,9 @@ function analyticsSeatName(row) {
 
 
 function renderAnalytics() {
+    if($("editor-summary").hidden)return;
 
-    const baseline = calculateAnalytics(
-        calculateTotals(
-            getBaselineOwners(),
-            data.seats
-        )
-    );
+    const baseline = originalAnalytics ??= calculateAnalytics(calculateTotals(getBaselineOwners(),data.seats));
 
     const proposed = calculateAnalytics(
         calculateTotals()

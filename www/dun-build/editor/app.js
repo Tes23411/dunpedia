@@ -184,6 +184,7 @@ function renderSeats() {
     for (const s of proposedSeats) {
         const btn = node("button", "");
         btn.type = "button";
+        btn.dataset.code=s.code; btn.dataset.search=(s.code+" "+s.name).toLowerCase();
         btn.style.borderLeftColor = seatColors.get(s.code);
 
         const label = node("span", s.code + " " + s.name);
@@ -211,7 +212,8 @@ function renderSeats() {
 
         btn.onclick = () => {
             target = s.code;
-            renderSeats();
+            for(const button of $("seats").children)button.setAttribute("aria-pressed",String(button.dataset.code===target));
+            renderAnalytics();renderSimulation();
             updateTargetHighlight();
             $("status").textContent = "Destination: " + s.code + " " + s.name;
         };
@@ -224,6 +226,7 @@ function renderSeats() {
 
     renderAnalytics();
     renderSimulation();
+    filterSeats();renderValidation();
 }
 
 
@@ -343,6 +346,7 @@ function initialiseEditorMap(geojson) {
             connectDraftControls();
 
             connectSimulation();
+            connectEditorUI();
 
             connectEditorHover();
 
@@ -466,6 +470,7 @@ function transferDistrict(dm) {
 
     // Change proposed ownership.
     owners[dm] = destination;
+    updateDirtyState();
 
     // Update only the affected map feature.
     paintDistrict(dm);
@@ -500,13 +505,13 @@ async function start() {
         readGeometry(state)
     ]);
 
-    data = records;
+    data = await loadWorkspace(records);
 
     prepareEditorData(geojson);
 
     assignSeatColors();
 
-    $("plan").textContent = state + " draft";
+    $("plan").textContent = activePlanName || state + " temporary draft";
 
     const tag = document.querySelector(".tag");
     if (tag) tag.textContent = state + " · 2018 boundaries";
@@ -516,7 +521,7 @@ async function start() {
 
 window.addEventListener("beforeunload", event => {
 
-    if (!dirty && !saving) return;
+    if (leavingForAuth || (!dirty && !saving)) return;
 
     event.preventDefault();
 

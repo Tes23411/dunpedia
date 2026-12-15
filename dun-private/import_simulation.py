@@ -155,6 +155,7 @@ def aggregate_dm(ballots, stats):
         candidate = {
 
             "key": candidate_key,
+            "candidateUid": uid,
 
             "name": clean_text(row["name"])
                 or clean_text(row["name_on_ballot"]),
@@ -327,39 +328,29 @@ def import_election(cursor, region, year, prefix):
         sum(r[-1] is None for r in records)
     )
 
-connection = mysql.connector.connect(
-    host="127.0.0.1",
-    port=3306,
-    user="root",
-    password=getpass("MySQL password: "),
-    database="dun_practice"
-)
-
-cursor = connection.cursor()
-
-try:
-
-    for region, year, prefix in SOURCES:
-
-        import_election(
-            cursor,
-            region,
-            year,
-            prefix
-        )
-
-    connection.commit()
-
-    print("\nImport completed successfully.")
-
-except Exception:
-
-    connection.rollback()
-
-    raise
-
-finally:
-
-    cursor.close()
-
-    connection.close()
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Import historical saluran results into dm_election")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=3306)
+    parser.add_argument("--database", default="dun_practice")
+    parser.add_argument("--user", default="root")
+    parser.add_argument("--years", type=int, nargs="+", help="Only import specified years (e.g. 2018)")
+    args = parser.parse_args()
+    selected = [s for s in SOURCES if not args.years or s[1] in args.years]
+    if not selected:
+        parser.error("No matching configured source years")
+    connection = mysql.connector.connect(host=args.host, port=args.port, user=args.user,
+        password=getpass("MySQL password: "), database=args.database)
+    cursor = connection.cursor()
+    try:
+        for region, year, prefix in selected:
+            import_election(cursor, region, year, prefix)
+        connection.commit()
+        print("\nImport completed successfully.")
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        cursor.close()
+        connection.close()

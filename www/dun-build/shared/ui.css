@@ -1,0 +1,396 @@
+:root {
+    --ui-primary: #215bbb;
+    --ui-danger: #a92332;
+    --ui-text: #17283d;
+    --ui-muted: #5d7087;
+    --ui-border: #d9e1ed;
+    --ui-surface: #fff;
+    --ui-background: #f4f7fb;
+    --ui-shadow: 0 4px 18px #1b34591a;
+}
+body {
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    color: var(--ui-text);
+}
+[hidden] {
+    display: none !important;
+}
+.ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid var(--ui-border);
+    background: white;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+.ui-button.primary {
+    background: var(--ui-primary);
+    color: white;
+    border-color: var(--ui-primary);
+}
+.ui-button.danger {
+    color: var(--ui-danger);
+}
+.ui-button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.ui-button:hover:not(:disabled) {
+    box-shadow: 0 1px 5px #18366330;
+}
+.ui-input {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 1px solid var(--ui-border);
+    border-radius: 7px;
+    background: white;
+    font: inherit;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: 2px;
+}
+.wiki-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.wiki-nav a {
+    color: var(--ui-primary);
+    text-decoration: none;
+}
+.workspace {
+    max-width: 1120px;
+    width: 94%;
+    margin: 28px auto 60px;
+}
+.workspace-page {
+    background: var(--ui-background);
+}
+.workspace h1 {
+    font-size: 32px;
+    margin: 0 0 8px;
+    line-height: 1.2;
+}
+.workspace h2 {
+    font-size: 20px;
+    margin: 20px 0 8px;
+}
+.muted {
+    color: var(--ui-muted);
+}
+.workspace-toolbar,
+.workspace-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0;
+}
+.workspace-toolbar input {
+    max-width: 340px;
+}
+.workspace-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 14px;
+}
+.workspace-card {
+    background: white;
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    padding: 18px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    box-shadow: var(--ui-shadow);
+}
+.workspace-card h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+.workspace-form {
+    max-width: 480px;
+    display: grid;
+    gap: 10px;
+}
+.workspace-form label {
+    font-size: 13px;
+    font-weight: 600;
+}
+.workspace-form input,
+.workspace-form select,
+.workspace-form textarea {
+    width: 100%;
+}
+.workspace table,
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.workspace th,
+.workspace td,
+.report-table th,
+.report-table td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--ui-border);
+    vertical-align: top;
+}
+.workspace th,
+.report-table th {
+    background: #edf2fa;
+}
+.scroll-table {
+    overflow: auto;
+}
+.workspace-status {
+    color: #a92332;
+    min-height: 1.5em;
+}
+.ui-dialog {
+    width: min(460px, calc(100vw - 32px));
+    max-height: 90dvh;
+    overflow: auto;
+    padding: 22px;
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
+    box-shadow: var(--ui-shadow);
+    color: var(--ui-text);
+}
+.ui-dialog::backdrop {
+    background: #17283d77;
+}
+.ui-dialog form {
+    display: grid;
+    gap: 10px;
+}
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.ui-dialog h2 {
+    margin: 0;
+}
+.hero {
+    padding: 36px 0;
+    max-width: 760px;
+}
+.hero h1 {
+    font-size: clamp(34px, 5vw, 58px);
+    letter-spacing: -1px;
+}
+.hero p {
+    font-size: 16px;
+}
+.wiki-search-form {
+    max-width: 280px;
+    flex: 1;
+}
+.wiki-search-form input {
+    width: 100%;
+}
+.contents a {
+    display: block;
+    padding: 5px;
+}
+#districts a {
+    padding: 5px;
+    color: var(--ui-primary);
+    border-bottom: 1px solid var(--ui-border);
+}
+@media (max-width: 980px) {
+    header .wiki-nav {
+        display: flex;
+    }
+    .wiki-search-form {
+        max-width: none;
+        flex-basis: 100%;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+        animation: none !important;
+    }
+}
+
+/* ---- Consistency, readability and ease-of-use pass ---- */
+
+/* Navigation: grouped links, clear current page */
+.wiki-nav {
+    align-items: center;
+    gap: 2px 14px;
+}
+.wiki-nav a {
+    padding: 6px 1px;
+    border-bottom: 2px solid transparent;
+}
+.wiki-nav a:hover {
+    border-bottom-color: var(--ui-border);
+}
+.wiki-nav a[aria-current="page"] {
+    color: var(--ui-text);
+    font-weight: 700;
+    border-bottom-color: var(--ui-primary);
+}
+.nav-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--ui-border);
+}
+.state-links {
+    display: flex;
+    gap: 6px;
+}
+.state-links a {
+    padding: 5px 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13px;
+}
+.state-links a[aria-current="true"] {
+    background: var(--ui-primary);
+    border-color: var(--ui-primary);
+    color: white;
+    font-weight: 600;
+}
+
+/* Page title area: no big empty gap, no duplicated headline on the home page */
+.workspace h1 {
+    margin: 0 0 14px;
+}
+.workspace-status {
+    min-height: 0;
+}
+.workspace-status:empty {
+    display: none;
+}
+[data-page="home"] #workspace-title {
+    display: none;
+}
+.hero {
+    padding: 20px 0 28px;
+}
+
+/* Toolbars, cards and forms */
+.workspace-toolbar {
+    margin: 12px 0 16px;
+}
+.workspace-toolbar input {
+    flex: 1 1 220px;
+}
+.workspace-toolbar select {
+    width: auto;
+    min-width: 130px;
+}
+.workspace-card {
+    display: flex;
+    flex-direction: column;
+}
+.workspace-card p {
+    margin: 0 0 12px;
+}
+.gallery-card .workspace-actions {
+    margin-top: auto;
+}
+.workspace-actions .danger {
+    margin-left: auto;
+}
+.form-card {
+    max-width: 560px;
+}
+.workspace-form input,
+.workspace-form select {
+    min-height: 40px;
+}
+.workspace-form button[type="submit"] {
+    margin-top: 6px;
+}
+.workspace-grid > p {
+    grid-column: 1 / -1;
+}
+.ui-dialog label {
+    font-size: 13px;
+    font-weight: 600;
+}
+.ui-dialog h2 {
+    font-size: 18px;
+}
+
+/* Status badges (admin tables) */
+.badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #edf2fa;
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+.badge.ok {
+    background: #e2f3e9;
+    color: #14583a;
+}
+.badge.warn {
+    background: #fbe7ea;
+    color: #8c1c2b;
+}
+.workspace td {
+    vertical-align: middle;
+}
+
+/* Bigger touch targets on phones and tablets */
+@media (pointer: coarse) {
+    .ui-button {
+        min-height: 44px;
+    }
+    .ui-input,
+    .workspace-form input,
+    .workspace-form select {
+        min-height: 44px;
+    }
+}
+@media (max-width: 980px) {
+    .nav-sep {
+        display: none;
+    }
+    .workspace h1 {
+        font-size: 26px;
+    }
+}
+.workspace-card > .ui-button {
+    align-self: flex-start;
+}
+
+/* Phones: one scrolling row of links instead of three wrapped rows */
+@media (max-width: 980px) {
+    header .wiki-nav {
+        order: 3;
+        flex: 1 0 100%;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        white-space: nowrap;
+        gap: 16px;
+        scrollbar-width: thin;
+    }
+}

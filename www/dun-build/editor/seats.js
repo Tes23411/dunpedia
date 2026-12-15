@@ -1,13 +1,11 @@
 function copySeats(seats) {
-
-    return seats.map(s => ({
+    return seats.map((s) => ({
         code: s.code,
-        name: s.name
+        name: s.name,
     }));
 }
 
 function validSeatName(name) {
-
     return (
         typeof name === "string" &&
         name.trim().length > 0 &&
@@ -17,19 +15,13 @@ function validSeatName(name) {
 }
 
 function rebuildSeatIndex() {
-
-    if (
-        !Array.isArray(proposedSeats) ||
-        proposedSeats.length < 1 ||
-        proposedSeats.length > 99
-    ) {
+    if (!Array.isArray(proposedSeats) || proposedSeats.length < 1 || proposedSeats.length > 99) {
         throw Error("Invalid constituency count");
     }
 
     const seen = new Set();
 
     for (const s of proposedSeats) {
-
         if (
             typeof s?.code !== "string" ||
             !/^N\.(0[1-9]|[1-9][0-9])$/.test(s.code) ||
@@ -42,32 +34,22 @@ function rebuildSeatIndex() {
         seen.add(s.code);
     }
 
-    proposedSeats.sort(
-        (a, b) => a.code.localeCompare(b.code)
-    );
+    proposedSeats.sort((a, b) => a.code.localeCompare(b.code));
 
     seatByCode.clear();
 
     for (const s of proposedSeats) {
-
         seatByCode.set(s.code, s);
     }
 }
 
 function getNextSeatCode() {
-
-    const used = new Set([
-        ...data.seats.map(s => s.code),
-        ...proposedSeats.map(s => s.code)
-    ]);
+    const used = new Set([...data.seats.map((s) => s.code), ...proposedSeats.map((s) => s.code)]);
 
     for (let i = 1; i <= 99; i++) {
-
-        const code =
-            "N." + String(i).padStart(2, "0");
+        const code = "N." + String(i).padStart(2, "0");
 
         if (!used.has(code)) {
-
             return code;
         }
     }
@@ -76,18 +58,15 @@ function getNextSeatCode() {
 }
 
 function refreshSeatStructure() {
-
     rebuildSeatIndex();
 
     assignSeatColors();
 
     for (const d of data.districts) {
-
         paintDistrict(d.dm);
     }
 
     if (!seatByCode.has(target)) {
-
         target = proposedSeats[0].code;
     }
 
@@ -95,71 +74,60 @@ function refreshSeatStructure() {
 
     updateTargetHighlight();
 
+    updateDirtyState();
     renderSeats();
 
     hovered = null;
 
-    $("selection-info").textContent =
-        "Hover over a polling district.";
+    $("selection-info").textContent = "Hover over a polling district.";
 
     updateDirtyState();
 }
 
-
-function createSeat() {
-
+async function createSeat() {
     if (!draftReady || saving) return;
 
     const code = getNextSeatCode();
 
     if (!code) {
-
-        $("status").textContent =
-            "Maximum constituency count reached.";
+        $("status").textContent = "Maximum constituency count reached.";
 
         return;
     }
 
-    const input = window.prompt(
-        "Enter constituency name for " + code,
-        "New constituency"
-    );
-
-    if (input === null) return;
+    const input = await openSeatDialog({
+        title: "Create " + code,
+        description: "Starts with no polling districts.",
+        value: "New constituency",
+        confirmText: "Create",
+    });
+    if (input === null || !draftReady || saving) return;
 
     const name = input.trim();
 
     if (!validSeatName(name)) {
-
-        $("status").textContent =
-            "Invalid constituency name.";
+        $("status").textContent = "Invalid constituency name.";
 
         return;
     }
 
     proposedSeats.push({
         code: code,
-        name: name
+        name: name,
     });
 
     target = code;
 
     refreshSeatStructure();
 
-    $("status").textContent =
-        code + " " + name +
-        " created · Unsaved changes";
+    $("status").textContent = code + " " + name + " created · Unsaved changes";
 }
 
-
-function dissolveSeat() {
-
+async function dissolveSeat() {
     if (!draftReady || saving) return;
 
     if (proposedSeats.length <= 1) {
-
-        $("status").textContent =
-            "At least one constituency must remain.";
+        $("status").textContent = "At least one constituency must remain.";
 
         return;
     }
@@ -168,81 +136,60 @@ function dissolveSeat() {
 
     if (!removed) return;
 
-    const districts = data.districts.filter(
-        d => owners[d.dm] === removed.code
-    );
+    const districts = data.districts.filter((d) => owners[d.dm] === removed.code);
 
-    let destination = proposedSeats.find(
-        s => s.code !== removed.code
-    ).code;
+    let destination = proposedSeats.find((s) => s.code !== removed.code).code;
 
     if (districts.length > 0) {
-
-        const input = window.prompt(
-
-            "Dissolve " + removed.code +
-            " and transfer its " +
-            districts.length +
-            " polling districts to which constituency?",
-
-            destination
-        );
-
-        if (input === null) return;
+        const input = await openSeatDialog({
+            title: "Dissolve " + removed.code,
+            description: districts.length + " polling districts will move to the chosen seat.",
+            options: proposedSeats.filter((s) => s.code !== removed.code),
+            confirmText: "Dissolve",
+        });
+        if (input === null || !draftReady || saving) return;
 
         destination = input.trim().toUpperCase();
 
-        if (
-            destination === removed.code ||
-            !seatByCode.has(destination)
-        ) {
-
-            $("status").textContent =
-                "Invalid destination constituency.";
+        if (destination === removed.code || !seatByCode.has(destination)) {
+            $("status").textContent = "Invalid destination constituency.";
 
             return;
         }
     }
 
     for (const d of districts) {
-
         owners[d.dm] = destination;
     }
 
-    proposedSeats = proposedSeats.filter(
-        s => s.code !== removed.code
-    );
+    proposedSeats = proposedSeats.filter((s) => s.code !== removed.code);
 
     target = destination;
 
     refreshSeatStructure();
 
     $("status").textContent =
-        removed.code + " dissolved · " +
-        districts.length + " districts reassigned";
+        removed.code + " dissolved · " + districts.length + " districts reassigned";
 }
 
-function renameSeat() {
-
+async function renameSeat() {
     if (!draftReady || saving) return;
 
     const seat = seatByCode.get(target);
 
     if (!seat) return;
 
-    const input = window.prompt(
-        "Rename " + seat.code,
-        seat.name
-    );
-
-    if (input === null) return;
+    const input = await openSeatDialog({
+        title: "Rename " + seat.code,
+        value: seat.name,
+        confirmText: "Rename",
+    });
+    if (input === null || !draftReady || saving) return;
 
     const name = input.trim();
 
     if (!validSeatName(name)) {
-
-        $("status").textContent =
-            "Invalid constituency name.";
+        $("status").textContent = "Invalid constituency name.";
 
         return;
     }
@@ -253,6 +200,5 @@ function renameSeat() {
 
     refreshSeatStructure();
 
-    $("status").textContent =
-        seat.code + " renamed to " + name;
+    $("status").textContent = seat.code + " renamed to " + name;
 }

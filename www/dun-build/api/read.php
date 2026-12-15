@@ -53,40 +53,13 @@ try {
         fail(404, 'No electoral records found');
     }
 
-    $draft = rows(
-        'SELECT owners, proposed_seats, revision
-         FROM draft
-         WHERE region=?'
-    );
-
     echo json_encode([
-
         'region' => $region,
-
         'seats' => $seats,
-
         'districts' => $districts,
-
-        'owners' => $draft
-            ? json_decode(
-                $draft[0]['owners'],
-                true,
-                512,
-                JSON_THROW_ON_ERROR
-            )
-            : null,
-
-        'draftSeats' => isset($draft[0]['proposed_seats'])
-            ? json_decode(
-                $draft[0]['proposed_seats'],
-                true,
-                512,
-                JSON_THROW_ON_ERROR
-            )
-            : null,
-
-        'revision' => (int) ($draft[0]['revision'] ?? 0)
-
+        'owners' => null,
+        'draftSeats' => null,
+        'revision' => 0
     ], JSON_THROW_ON_ERROR |
        JSON_UNESCAPED_UNICODE |
        JSON_UNESCAPED_SLASHES);

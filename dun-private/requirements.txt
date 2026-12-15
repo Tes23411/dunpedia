@@ -1,0 +1,4 @@
+mysql-connector-python>=8.4
+shapely>=2.0,<3
+pandas>=2.0
+pyarrow>=14

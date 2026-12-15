@@ -1,0 +1,6 @@
+# Apache only; remove this file if your local AllowOverride policy rejects filters.
+<IfModule mod_deflate.c>
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE application/json application/geo+json
+    </IfModule>
+</IfModule>
