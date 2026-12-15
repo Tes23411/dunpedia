@@ -223,6 +223,7 @@ function renderSeats() {
     if (count) count.textContent = proposedSeats.length + " seats";
 
     renderAnalytics();
+    renderSimulation();
 }
 
 
@@ -340,6 +341,8 @@ function initialiseEditorMap(geojson) {
             renderSeats();
 
             connectDraftControls();
+
+            connectSimulation();
 
             connectEditorHover();
 

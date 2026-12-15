@@ -1,0 +1,76 @@
+#simulation-panel {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 12px;
+}
+
+#simulation-panel h2 {
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+#simulation-panel h3 {
+    font-size: 13px;
+    margin-top: 16px;
+    margin-bottom: 8px;
+}
+
+#simulation-panel label {
+    display: block;
+    margin-top: 10px;
+    margin-bottom: 4px;
+}
+
+#simulation-panel select {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    background: white;
+}
+
+#simulation-status {
+    font-size: 11px;
+    color: #64748b;
+    margin: 12px 0;
+}
+
+.simulation-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+}
+
+.simulation-table th,
+.simulation-table td {
+    padding: 7px 3px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: right;
+}
+
+.simulation-table th:first-child,
+.simulation-table td:first-child {
+    text-align: left;
+}
+
+.simulation-vote {
+    margin: 10px 0;
+}
+
+.simulation-track {
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.simulation-bar {
+    height: 100%;
+    background: #2865bb;
+    border-radius: 4px;
+}
+
+#simulation-panel details {
+    margin-top: 14px;
+}

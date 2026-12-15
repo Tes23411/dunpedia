@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="shared/map.css">
   <link rel="stylesheet" href="editor/layout.css">
   <link rel="stylesheet" href="editor/analytics.css">
+  <link rel="stylesheet" href="editor/simulation.css">
 </head>
 <body>
 <header>
@@ -31,6 +32,45 @@
     <p>Select a destination constituency, then click a polling district to transfer it.</p>
     <div id="selection-info">Hover over a polling district.</div>
     <div id="editor-summary">Loading electorate data...</div>
+    <section id="simulation-panel">
+
+      <h2>Election simulation</h2>
+
+      <label for="simulation-year">
+          Election
+      </label>
+
+      <select id="simulation-year" disabled>
+          <option value="2018">2018</option>
+      </select>
+
+      <label for="simulation-group">
+          Aggregate by
+      </label>
+
+      <select id="simulation-group">
+
+          <option value="party">
+              Political party
+          </option>
+
+          <option value="coalition">
+              Coalition
+          </option>
+
+          <option value="ballot">
+              Ballot affiliation
+          </option>
+
+      </select>
+
+      <p id="simulation-status">
+          Loading historical results...
+      </p>
+
+      <div id="simulation-results"></div>
+
+  </section>
   </aside>
   <aside class="list">
     <h2>Constituencies</h2>
@@ -57,9 +97,10 @@
 <script src="vendor/maplibre/maplibre-gl.js"></script>
 <script src="shared/data.js"></script>
 <script src="shared/map.js"></script>
-<script src="editor/analytics.js?v=18"></script>
-<script src="editor/seats.js?v=18"></script>
-<script src="editor/draft.js?v=18"></script>
-<script src="editor/app.js?v=18"></script>
+<script src="editor/analytics.js?v=19"></script>
+<script src="editor/seats.js?v=19"></script>
+<script src="editor/draft.js?v=19"></script>
+<script src="editor/simulation.js?v=19"></script>
+<script src="editor/app.js?v=19"></script>
 </body>
 </html>
