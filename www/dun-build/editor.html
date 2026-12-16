@@ -10,7 +10,8 @@
         <link rel="stylesheet" href="editor/layout.css" />
         <link rel="stylesheet" href="editor/analytics.css" />
         <link rel="stylesheet" href="editor/simulation.css" />
-        <link rel="stylesheet" href="shared/ui.css?v=33" />
+        <link rel="stylesheet" href="shared/ui.css?v=34" />
+        <link rel="stylesheet" href="shared/design.css?v=34" />
         <meta name="referrer" content="no-referrer" />
     </head>
     <body class="editor-page">
@@ -34,6 +35,12 @@
         <main>
             <div id="map" class="district-map" aria-label="Polling district map"></div>
             <div class="tag">Loading boundaries...</div>
+            <div class="map-tools" role="group" aria-label="Map controls">
+                <button id="undo" disabled title="Undo (Ctrl+Z)" aria-label="Undo"></button>
+                <button id="redo" disabled title="Redo (Ctrl+Y)" aria-label="Redo"></button>
+                <button id="fit" disabled title="Fit entire state" aria-label="Fit entire state"></button>
+                <button id="target" disabled title="Zoom to destination" aria-label="Zoom to destination"></button>
+            </div>
             <div class="mobile-panel-controls">
                 <button
                     id="toggle-tools"
@@ -53,9 +60,13 @@
             </div>
             <aside class="tools" id="tools-panel">
                 <h2>Tools &amp; analytics</h2>
-                <h3>Edit selection</h3>
-                <p>
-                    Select a destination constituency, then click a polling district to transfer it.
+                <div class="mode-switch" role="group" aria-label="District interaction">
+                    <button id="edit-mode" aria-pressed="true">Edit</button>
+                    <button id="inspect-mode" aria-pressed="false">Inspect</button>
+                </div>
+                <h3 id="destination">Destination</h3>
+                <p id="mode-help">
+                    Choose a seat, then click a district to move it. Click again to reverse.
                 </p>
                 <div id="selection-info">Hover over a polling district.</div>
                 <div id="validation-status" class="validation-status">Checking geography…</div>
@@ -112,6 +123,7 @@
                     disabled
                 />
                 <p id="seat-search-empty" hidden>No matching seats.</p>
+                <div class="seat-head"><span>Destination</span><span>Electors / deviation</span></div>
                 <div id="seats"></div>
             </aside>
             <div id="status" aria-live="polite">Loading editor...</div>
@@ -143,15 +155,16 @@
             <div id="report-content"></div>
         </dialog>
         <script src="vendor/maplibre/maplibre-gl.js"></script>
-        <script src="shared/data.js"></script>
-        <script src="shared/navigation.js?v=33"></script>
-        <script src="shared/account.js?v=33"></script>
-        <script src="shared/map.js?v=33"></script>
-        <script src="editor/analytics.js?v=33"></script>
-        <script src="editor/seats.js?v=33"></script>
-        <script src="editor/draft.js?v=33"></script>
-        <script src="editor/simulation.js?v=33"></script>
-        <script src="editor/ui.js?v=33"></script>
-        <script src="editor/app.js?v=33"></script>
+        <script src="shared/data.js?v=34"></script>
+        <script src="shared/navigation.js?v=34"></script>
+        <script src="shared/account.js?v=34"></script>
+        <script src="shared/map.js?v=34"></script>
+        <script src="editor/analytics.js?v=34"></script>
+        <script src="editor/seats.js?v=34"></script>
+        <script src="editor/draft.js?v=34"></script>
+        <script src="editor/simulation.js?v=34"></script>
+        <script src="editor/ui.js?v=34"></script>
+        <script src="editor/history.js?v=34"></script>
+        <script src="editor/app.js?v=34"></script>
     </body>
 </html>

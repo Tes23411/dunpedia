@@ -19,54 +19,36 @@ let dirty = false;
 let hovered = null;
 
 function prepareEditorData(geojson) {
+    const originalCodes = new Set(data.seats.map((s) => s.code));
 
-    const originalCodes = new Set(
-        data.seats.map(s => s.code)
-    );
-
-    if (
-        !data.seats.length ||
-        originalCodes.size !== data.seats.length
-    ) {
+    if (!data.seats.length || originalCodes.size !== data.seats.length) {
         throw Error("Invalid original constituency list");
     }
 
-    proposedSeats = copySeats(
-        data.draftSeats ?? data.seats
-    );
+    proposedSeats = copySeats(data.draftSeats ?? data.seats);
 
     rebuildSeatIndex();
 
     initialSeats = copySeats(proposedSeats);
 
     for (const d of data.districts) {
-
         d.voters = Number(d.voters);
 
-        if (
-            !Number.isSafeInteger(d.voters) ||
-            d.voters < 0
-        ) {
+        if (!Number.isSafeInteger(d.voters) || d.voters < 0) {
             throw Error("Invalid electorate: " + d.dm);
         }
 
         districtById.set(d.dm, d);
     }
 
-    if (
-        districtById.size !== data.districts.length
-    ) {
+    if (districtById.size !== data.districts.length) {
         throw Error("Duplicate polling district records");
     }
 
-    owners = data.owners == null
-        ? Object.fromEntries(
-            data.districts.map(d => [
-                d.dm,
-                d.original
-            ])
-        )
-        : { ...data.owners };
+    owners =
+        data.owners == null
+            ? Object.fromEntries(data.districts.map((d) => [d.dm, d.original]))
+            : { ...data.owners };
 
     initialOwners = { ...owners };
 
@@ -75,15 +57,11 @@ function prepareEditorData(geojson) {
         throw Error("Invalid draft revision");
     }
 
-    if (
-        Object.keys(owners).length !==
-        data.districts.length
-    ) {
+    if (Object.keys(owners).length !== data.districts.length) {
         throw Error("Incomplete draft ownership");
     }
 
     for (const d of data.districts) {
-
         if (
             !originalCodes.has(d.original) ||
             !Object.hasOwn(owners, d.dm) ||
@@ -96,16 +74,10 @@ function prepareEditorData(geojson) {
     const mapped = new Set();
 
     for (const feature of geojson.features) {
-
         const p = feature.properties;
         const district = districtById.get(p.dm);
 
-        if (
-            !district ||
-            mapped.has(p.dm) ||
-            p.region !== state ||
-            p.original !== district.original
-        ) {
+        if (!district || mapped.has(p.dm) || p.region !== state || p.original !== district.original) {
             throw Error("Boundary mismatch: " + p.dm);
         }
 
@@ -116,52 +88,33 @@ function prepareEditorData(geojson) {
         throw Error("Missing polling district boundaries");
     }
 
-    target = seatByCode.has("N.17")
-        ? "N.17"
-        : proposedSeats[0].code;
+    target = seatByCode.has(editorParams.get("seat"))
+        ? editorParams.get("seat")
+        : seatByCode.has("N.17")
+          ? "N.17"
+          : proposedSeats[0].code;
 }
 
 function assignSeatColors() {
-
     seatColors.clear();
 
     for (const seat of proposedSeats) {
+        const number = Number(seat.code.slice(2));
 
-        const number = Number(
-            seat.code.slice(2)
-        );
+        const hue = Math.round(((number - 1) * 137.508) % 360);
 
-        const hue = Math.round(
-            (number - 1) * 137.508 % 360
-        );
-
-        seatColors.set(
-            seat.code,
-            `hsl(${hue}, 65%, 60%)`
-        );
+        seatColors.set(seat.code, `hsl(${hue}, 65%, 60%)`);
     }
 }
 
-
-function calculateTotals(
-    assignments = owners,
-    seats = proposedSeats
-) {
-
-    const totals = Object.fromEntries(
-        seats.map(s => [s.code, 0])
-    );
+function calculateTotals(assignments = owners, seats = proposedSeats) {
+    const totals = Object.fromEntries(seats.map((s) => [s.code, 0]));
 
     for (const d of data.districts) {
-
         const owner = assignments[d.dm];
 
         if (!Object.hasOwn(totals, owner)) {
-
-            throw Error(
-                "Invalid district assignment: " +
-                d.dm
-            );
+            throw Error("Invalid district assignment: " + d.dm);
         }
 
         totals[owner] += Number(d.voters);
@@ -171,11 +124,8 @@ function calculateTotals(
 }
 
 function renderSeats() {
-
     const totals = calculateTotals();
-    const total = Object.values(totals).reduce(
-        (sum, voters) => sum + voters, 0
-    );
+    const total = Object.values(totals).reduce((sum, voters) => sum + voters, 0);
     const average = total / proposedSeats.length;
     const container = $("seats");
 
@@ -184,7 +134,8 @@ function renderSeats() {
     for (const s of proposedSeats) {
         const btn = node("button", "");
         btn.type = "button";
-        btn.dataset.code=s.code; btn.dataset.search=(s.code+" "+s.name).toLowerCase();
+        btn.dataset.code = s.code;
+        btn.dataset.search = (s.code + " " + s.name).toLowerCase();
         btn.style.borderLeftColor = seatColors.get(s.code);
 
         const label = node("span", s.code + " " + s.name);
@@ -196,14 +147,12 @@ function renderSeats() {
 
         const deviationText = node(
             "small",
-            deviation === null ? "N/A" : signedNumber(deviation, 1) + "%"
+            deviation === null ? "N/A" : signedNumber(deviation, 1) + "%",
         );
 
         if (deviation !== null) {
             deviationText.className =
-                Math.abs(deviation) <= ELECTORATE_TOLERANCE
-                    ? "analytics-good"
-                    : "analytics-bad";
+                Math.abs(deviation) <= ELECTORATE_TOLERANCE ? "analytics-good" : "analytics-bad";
         }
 
         figures.append(node("b", fmt(totals[s.code])), deviationText);
@@ -212,8 +161,11 @@ function renderSeats() {
 
         btn.onclick = () => {
             target = s.code;
-            for(const button of $("seats").children)button.setAttribute("aria-pressed",String(button.dataset.code===target));
-            renderAnalytics();renderSimulation();
+            if (document.body.dataset.panel === "seats") setMobilePanel("");
+            for (const button of $("seats").children)
+                button.setAttribute("aria-pressed", String(button.dataset.code === target));
+            renderAnalytics();
+            renderSimulation();
             updateTargetHighlight();
             $("status").textContent = "Destination: " + s.code + " " + s.name;
         };
@@ -226,116 +178,81 @@ function renderSeats() {
 
     renderAnalytics();
     renderSimulation();
-    filterSeats();renderValidation();
+    filterSeats();
+    renderValidation();
 }
 
-
 function paintDistrict(dm) {
-
     const owner = owners[dm];
 
     editorMap.setFeatureState(
         {
             source: "districts",
-            id: dm
+            id: dm,
         },
         {
             owner: owner,
-            color: seatColors.get(owner)
-        }
+            color: seatColors.get(owner),
+        },
     );
 }
 
 function updateTargetHighlight() {
+    $("destination").textContent = "To " + target + " · " + seatByCode.get(target).name;
+    $("destination").style.borderLeftColor = seatColors.get(target);
+    updateMapLabel();
 
-    editorMap.setPaintProperty(
-        "district-fill",
-        "fill-opacity",
-        [
-            "case",
-            [
-                "==",
-                ["feature-state", "owner"],
-                target
-            ],
-            0.95,
-            0.60
-        ]
-    );
+    editorMap.setPaintProperty("district-fill", "fill-opacity", [
+        "case",
+        ["==", ["feature-state", "owner"], target],
+        0.95,
+        0.6,
+    ]);
 }
 
 function connectEditorHover() {
+    editorMap.on("mousemove", "district-fill", (event) => {
+        const feature = event.features?.[0];
 
-    editorMap.on(
-        "mousemove",
-        "district-fill",
-        event => {
+        if (!feature) return;
 
-            const feature = event.features?.[0];
+        const dm = feature.properties.dm;
 
-            if (!feature) return;
+        if (hovered === dm) return;
 
-            const dm = feature.properties.dm;
+        hovered = dm;
 
-            if (hovered === dm) return;
+        showDistrictInfo(dm);
 
-            hovered = dm;
+        editorMap.getCanvas().style.cursor = "pointer";
+    });
 
-            showDistrictInfo(dm);
+    editorMap.on("mouseleave", "district-fill", () => {
+        hovered = null;
 
-            editorMap.getCanvas().style.cursor =
-                "pointer";
-        }
-    );
+        editorMap.getCanvas().style.cursor = "";
 
-    editorMap.on(
-        "mouseleave",
-        "district-fill",
-        () => {
-
-            hovered = null;
-
-            editorMap.getCanvas().style.cursor = "";
-
-            $("selection-info").textContent =
-                "Hover over a polling district.";
-        }
-    );
+        $("selection-info").textContent = "Hover over a polling district.";
+    });
 }
 
 function initialiseEditorMap(geojson) {
+    editorMap = createDistrictMap("map", geojson);
 
-    editorMap = createDistrictMap(
-        "map",
-        geojson
-    );
-
-    editorMap.on("error", event => {
-
+    editorMap.on("error", (event) => {
         console.error(event.error);
 
-        $("status").textContent =
-            "Map error: " +
-            (event.error?.message || "Unknown error");
+        $("status").textContent = "Map error: " + (event.error?.message || "Unknown error");
     });
 
     editorMap.once("load", () => {
         try {
-            editorMap.setPaintProperty(
-                "district-fill",
-                "fill-color",
-                [
-                    "to-color",
-                    [
-                        "coalesce",
-                        ["feature-state", "color"],
-                        "#94a3b8"
-                    ]
-                ]
-            );
+            editorMap.setPaintProperty("district-fill", "fill-color", [
+                "to-color",
+                ["coalesce", ["feature-state", "color"], "#94a3b8"],
+            ]);
 
             for (const d of data.districts) {
-
                 paintDistrict(d.dm);
             }
 
@@ -356,30 +273,10 @@ function initialiseEditorMap(geojson) {
 
             editorMap.resize();
 
-            const width = $("map").clientWidth;
+            connectMapTools(geojson);
+            $("seats").querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
 
-            const padding = window.innerWidth > 980
-                ? {
-                    left: Math.round(width * 0.25),
-                    right: Math.round(width * 0.24),
-                    top: 55,
-                    bottom: 55
-                }
-                : 30;
-
-            editorMap.fitBounds(
-                geometryBounds(geojson),
-                {
-                    padding,
-                    maxZoom: 14,
-                    duration: 0
-                }
-            );
-
-            $("status").textContent =
-                data.districts.length +
-                " districts loaded · Revision " +
-                revision;
+            $("status").textContent = data.districts.length + " districts loaded · Revision " + revision;
         } catch (err) {
             console.error("Editor initialization failed:", err);
             $("status").textContent = "Editor initialization failed: " + err.message;
@@ -388,18 +285,9 @@ function initialiseEditorMap(geojson) {
 }
 
 function updateDirtyState() {
+    const ownershipChanged = data.districts.some((d) => owners[d.dm] !== initialOwners[d.dm]);
 
-    const ownershipChanged =
-        data.districts.some(d =>
-
-            owners[d.dm] !== initialOwners[d.dm]
-
-        );
-
-    const seatsChanged =
-
-        JSON.stringify(proposedSeats) !==
-        JSON.stringify(initialSeats);
+    const seatsChanged = JSON.stringify(proposedSeats) !== JSON.stringify(initialSeats);
 
     dirty = ownershipChanged || seatsChanged;
 
@@ -408,9 +296,7 @@ function updateDirtyState() {
     return dirty;
 }
 
-
 function transferDistrict(dm) {
-
     if (!draftReady || saving) return;
 
     // Verify that the district exists.
@@ -436,33 +322,25 @@ function transferDistrict(dm) {
     let reversed = false;
 
     if (current === target) {
-
         // Reverse the latest transfer if available.
-        if (
-            !previous ||
-            previous.to !== current ||
-            !seatByCode.has(previous.from)
-        ) {
-
-            $("status").textContent =
-                "District already belongs to " +
-                target;
+        if (!previous || previous.to !== current || !seatByCode.has(previous.from)) {
+            $("status").textContent = "District already belongs to " + target;
 
             return;
         }
 
+        recordEdit();
         destination = previous.from;
 
         transferHistory.delete(dm);
 
         reversed = true;
-
     } else {
-
         // Record the assignment before transferring.
+        recordEdit();
         transferHistory.set(dm, {
             from: current,
-            to: target
+            to: target,
         });
 
         destination = target;
@@ -486,24 +364,19 @@ function transferDistrict(dm) {
 
     // Display the operation result.
     $("status").textContent =
-
         (reversed ? "Reversed: " : "Transferred: ") +
-
-        dm + " · " +
-
-        current + " → " + destination +
-
+        dm +
+        " · " +
+        current +
+        " → " +
+        destination +
         (dirty ? " · Unsaved changes" : "");
 }
 
 async function start() {
-
     $("status").textContent = "Loading editor...";
 
-    const [records, geojson] = await Promise.all([
-        read(),
-        readGeometry(state)
-    ]);
+    const [records, geojson] = await Promise.all([read(), readGeometry(state)]);
 
     data = await loadWorkspace(records);
 
@@ -519,8 +392,7 @@ async function start() {
     initialiseEditorMap(geojson);
 }
 
-window.addEventListener("beforeunload", event => {
-
+window.addEventListener("beforeunload", (event) => {
     if (leavingForAuth || (!dirty && !saving)) return;
 
     event.preventDefault();
@@ -528,69 +400,51 @@ window.addEventListener("beforeunload", event => {
     event.returnValue = "";
 });
 
-start().catch(err => {
-
+start().catch((err) => {
     console.error(err);
 
-    $("status").textContent =
-        "Editor unavailable: " + err.message;
+    $("status").textContent = "Editor unavailable: " + err.message;
 });
 
-
 function showDistrictInfo(dm) {
-
     const district = districtById.get(dm);
 
     if (!district) return;
 
-    const owner = seatByCode.get(
-        owners[dm]
-    );
+    const owner = seatByCode.get(owners[dm]);
 
     const info = $("selection-info");
 
     info.replaceChildren();
 
     info.append(
-
         node("strong", district.name),
 
         node("span", "DM: " + district.dm),
 
-        node(
-            "span",
-            "Original: " + district.original
-        ),
+        node("span", "Original: " + district.original),
 
-        node(
-            "span",
-            "Current: " +
-            owner.code + " " + owner.name
-        ),
+        node("span", "Current: " + owner.code + " " + owner.name),
 
-        node(
-            "span",
-            "Electors: " +
-            fmt(district.voters)
-        )
+        node("span", "Electors: " + fmt(district.voters)),
     );
 }
 
-
 function connectEditorTransfers() {
+    editorMap.on("click", "district-fill", (event) => {
+        const feature = event.features?.[0];
 
-    editorMap.on(
-        "click",
-        "district-fill",
-        event => {
+        if (!feature) return;
 
-            const feature = event.features?.[0];
+        const dm = feature.properties.dm;
 
-            if (!feature) return;
-
-            const dm = feature.properties.dm;
-
-            transferDistrict(dm);
+        if (document.body.dataset.inspect === "true") {
+            showDistrictInfo(dm);
+            const district = districtById.get(dm);
+            $("status").textContent =
+                district.name + " · " + owners[dm] + " · " + fmt(district.voters) + " electors";
+            return;
         }
-    );
+        transferDistrict(dm);
+    });
 }

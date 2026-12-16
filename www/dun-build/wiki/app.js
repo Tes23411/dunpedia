@@ -9,12 +9,29 @@ read()
         menu.disabled = false;
         menu.onchange = () => {
             const seat = data.seats.find((s) => s.code === menu.value);
-            $("title").textContent = seat.name + " (state constituency)";
+            $("title").textContent = seat.name;
+            history.replaceState(null, "", constituencyUrl(state, seat.code) + location.hash);
             showArticle(seat, data.districts);
         };
         const requested = new URLSearchParams(location.search).get("seat");
         if ([...menu.options].some((o) => o.value === requested)) menu.value = requested;
         menu.onchange();
+        const sections = [...document.querySelectorAll(".contents a")];
+        function trackSection() {
+            const active =
+                sections
+                    .filter(
+                        (a) =>
+                            document.getElementById(a.hash.slice(1)).getBoundingClientRect().top <= 125,
+                    )
+                    .pop() || sections[0];
+            for (const a of sections) {
+                if (a === active) a.setAttribute("aria-current", "location");
+                else a.removeAttribute("aria-current");
+            }
+        }
+        trackSection();
+        window.addEventListener("scroll", trackSection, { passive: true });
     })
     .catch((err) => ($("title").textContent = err.message));
 
@@ -26,27 +43,34 @@ function showArticle(s, rows) {
     document.querySelector(".trail").textContent = "Constituencies / " + state + " / " + s.code;
     $("intro").textContent =
         s.name +
-        " is in " +
+        " is a state constituency in " +
         state +
-        ", under " +
+        " within the parliamentary constituency of " +
         s.parent +
-        ". Polling districts: " +
-        dm.length +
         ".";
-    $("summary").textContent =
-        last.yr +
-        " turnout: " +
-        last.turnout.toFixed(2) +
-        "% of " +
-        fmt(last.voters) +
-        " electors.";
+    $("edit-boundaries").href = pageUrl("editor.html", { state, seat: s.code });
+    const metrics = $("seat-metrics");
+    metrics.replaceChildren();
+    for (const [key, value, label] of [
+        ["districts", dm.length, "Polling districts"],
+        ["candidates", last ? fmt(last.voters) : "—", "Electors"],
+        ["elections", last ? last.turnout.toFixed(2) + "%" : "—", "Turnout"],
+        ["parties", last ? fmt(last.majority) : "—", "Majority"],
+    ]) {
+        const item = node("div", "");
+        item.append(
+            icon(key),
+            node("b", value),
+            node("span", label + (last && key !== "districts" ? " · " + last.yr : "")),
+        );
+        metrics.append(item);
+    }
     $("identity").textContent = s.code + " · " + s.name;
     $("facts").replaceChildren();
     for (const [label, value] of Object.entries({
         State: state,
         Parliament: s.parent,
-        Electors: fmt(last.voters),
-        Turnout: last.turnout.toFixed(2) + "%",
+        Seat: s.code,
     }))
         $("facts").append(node("b", label), node("span", value));
     $("constituency-district-link").href = directoryUrl("districts", { state, seat: s.code });
@@ -125,11 +149,13 @@ function bars(parent, labels, values, percent = false) {
 }
 function charts(s, stats) {
     const roll = s.rolls.find((r) => r.year === 2026);
-    if (!roll) return;
-    $("charts").append(node("h3", "Age · 2026"));
-    bars($("charts"), ["18–29", "30–39", "40–49", "50–59", "60–69", "70+"], roll.ages);
-    $("charts").append(node("h3", "Ethnicity · includes estimates"));
-    bars($("charts"), ["Malay", "Chinese", "Indian", "Other"], roll.eth);
+    if (!roll) $("charts").append(node("p", "No demographic breakdown available."));
+    else {
+        $("charts").append(node("h3", "Age · 2026"));
+        bars($("charts"), ["18–29", "30–39", "40–49", "50–59", "60–69", "70+"], roll.ages);
+        $("charts").append(node("h3", "Ethnicity · includes estimates"));
+        bars($("charts"), ["Malay", "Chinese", "Indian", "Other"], roll.eth);
+    }
     bars(
         $("turnout"),
         stats.map((x) => x.yr),
@@ -166,6 +192,12 @@ function connectWikiHover(map) {
             node("span", "Constituency: " + props.original),
         );
         wikiPopup.setLngLat(event.lngLat).setDOMContent(content).addTo(map);
+    });
+    map.on("click", "district-fill", (event) => {
+        const props = event.features?.[0]?.properties;
+        if (props?.dm && props.original === activeMapSeat) {
+            location.href = directoryUrl("district", { state, dm: props.dm });
+        }
     });
     map.on("mouseleave", "district-fill", () => {
         map.getCanvas().style.cursor = "";
@@ -226,7 +258,8 @@ async function showWikiMap(seat) {
                 });
                 activeMapSeat = seat;
                 status.textContent =
-                    geojson.features.length + " polling districts · 2018 boundaries";
+                    geojson.features.length +
+                    " districts · 2018 boundaries · Select a district to open it";
             });
         mapUpdateQueue = work;
         await work;
@@ -237,22 +270,4 @@ async function showWikiMap(seat) {
         status.textContent = "Map unavailable: " + err.message;
         console.error(err);
     }
-}
-
-function applyRequestedConstituency() {
-    const requested = new URLSearchParams(window.location.search).get("seat");
-
-    if (!requested) return;
-
-    const select = $("seat");
-
-    if (!select) return;
-
-    const exists = [...select.options].some((option) => option.value === requested);
-
-    if (!exists) return;
-
-    select.value = requested;
-
-    select.dispatchEvent(new Event("change"));
 }

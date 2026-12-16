@@ -40,6 +40,8 @@ function updateDraftIndicator() {
 function setMobilePanel(panel) {
     const next = document.body.dataset.panel === panel ? "" : panel;
     document.body.dataset.panel = next;
+    if (next === "seats")
+        $("seats").querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest" });
     for (const [id, key] of [
         ["toggle-tools", "tools"],
         ["toggle-seats", "seats"],
@@ -144,9 +146,7 @@ function retainForAuth() {
     try {
         sessionStorage.setItem(pendingKey, JSON.stringify(pending));
     } catch (e) {
-        throw Error(
-            "Browser storage unavailable; keep this tab open and sign in in a separate tab.",
-        );
+        throw Error("Browser storage unavailable; keep this tab open and sign in in a separate tab.");
     }
     leavingForAuth = true;
     location.href = pageUrl("account.html", { state, return: "editor" });
@@ -287,8 +287,7 @@ function buildComparisonReport() {
                     proposedTotals[code] == null ? "—" : fmt(proposedTotals[code]),
                     proposedTotals[code] == null
                         ? "—"
-                        : signedNumber(electorateDeviation(proposedTotals[code], now.average), 2) +
-                          "%",
+                        : signedNumber(electorateDeviation(proposedTotals[code], now.average), 2) + "%",
                 ]),
         ),
     );
@@ -331,6 +330,9 @@ function buildComparisonReport() {
 }
 function connectEditorUI() {
     $("seat-search").disabled = false;
+    $("seat-search").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") $("seats").querySelector("button:not([hidden])")?.click();
+    });
     $("seat-search").oninput = filterSeats;
     $("tab-electorate").onclick = () => switchAnalyticsTab("electorate");
     $("tab-election").onclick = () => switchAnalyticsTab("election");

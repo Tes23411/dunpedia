@@ -2,14 +2,14 @@ let saving = false,
     draftConflict = false,
     draftReady = false;
 function refreshDraftControls() {
-    $("save").disabled =
-        !draftReady || saving || draftConflict || (!dirty && activePlanId !== null);
+    $("save").disabled = !draftReady || saving || draftConflict || (!dirty && activePlanId !== null);
     $("reset").disabled = !draftReady || saving;
     $("add-seat").disabled = !draftReady || saving || !getNextSeatCode();
     $("remove-seat").disabled = !draftReady || saving || proposedSeats.length <= 1;
     $("rename-seat").disabled = !draftReady || saving;
     $("share-plan").disabled = !draftReady || saving;
     $("save-copy").disabled = !draftReady || saving;
+    updateHistoryButtons();
     updateDraftIndicator();
 }
 function connectDraftControls() {
@@ -23,8 +23,7 @@ function connectDraftControls() {
     refreshDraftControls();
 }
 async function saveDraft(copy = false) {
-    if (!draftReady || saving || (!copy && (draftConflict || (!dirty && activePlanId !== null))))
-        return;
+    if (!draftReady || saving || (!copy && (draftConflict || (!dirty && activePlanId !== null)))) return;
     saving = true;
     refreshDraftControls();
     try {
@@ -82,10 +81,9 @@ async function saveDraft(copy = false) {
 }
 function resetDraft() {
     if (!draftReady || saving) return;
-    if (
-        !confirm("Restore published constituency names and assignments? Save afterward to persist.")
-    )
+    if (!confirm("Restore published constituency names and assignments? Save afterward to persist."))
         return;
+    recordEdit();
     owners = getBaselineOwners();
     proposedSeats = copySeats(data.seats);
     refreshSeatStructure();

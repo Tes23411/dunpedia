@@ -133,46 +133,11 @@ function resumeUrl() {
 function requireAccount() {
     if (accountSession?.user) return true;
     content.replaceChildren(
-        el("p", "Sign in to manage saved plans."),
+        el("p", "Sign in to manage saved plans, or start a temporary map in this browser."),
+        linkButton("Start a temporary map", pageUrl("editor.html", { state })),
         linkButton("Sign in", pageUrl("account.html", { state }), "primary"),
     );
     return false;
-}
-function home() {
-    content.replaceChildren();
-    const hero = el("section", "", "hero");
-    hero.append(
-        el("p", "MELAKA / JOHOR · 2018 BOUNDARIES", "muted"),
-        el("h1", "Explore electoral geography. Create and compare boundaries."),
-        el(
-            "p",
-            "Browse published electoral information or experiment with a temporary plan. Sign in only when you want to save or publish a map.",
-        ),
-        actions(
-            linkButton("Open redelineation", pageUrl("editor.html", { state }), "primary"),
-            linkButton("Browse community maps", "gallery.html"),
-            linkButton("Sign in / Register", "account.html"),
-        ),
-    );
-    content.append(hero);
-    const g = el("div", "", "workspace-grid");
-    for (const [t, d, u] of [
-        ["Seat Wiki", "Published constituencies and demographics", constituencyUrl(state)],
-        ["DM Wiki", "Polling district information and election history", directoryUrl("districts")],
-        ["Election Wiki", "Historical election summaries", directoryUrl("elections")],
-        [
-            "Redelineation Wiki",
-            "Boundary dataset, methodology and limitations",
-            directoryUrl("redelineation"),
-        ],
-        ["Party Wiki", "Historical party and candidate profiles", directoryUrl("parties")],
-        ["My Maps", "Save, duplicate and publish your plans", "workspace.html"],
-    ]) {
-        const c = card(t, d);
-        c.append(linkButton("Open", u));
-        g.append(c);
-    }
-    content.append(g);
 }
 function account() {
     content.replaceChildren();
@@ -189,8 +154,7 @@ function account() {
                 type === "login" ? "Sign in" : "Create account",
                 async (b) => {
                     await sessionAction(type, b);
-                    location.href =
-                        params.get("return") === "editor" ? resumeUrl() : "workspace.html";
+                    location.href = params.get("return") === "editor" ? resumeUrl() : "workspace.html";
                 },
             );
             if (type === "register") field(f, "Username", "username");
@@ -204,7 +168,23 @@ function account() {
             finish();
             grid.append(c);
         }
-        content.append(grid);
+        const tabs = el("div", "", "auth-tabs");
+        const cards = [...grid.children];
+        function choose(index) {
+            cards.forEach((card, i) => {
+                card.hidden = i !== index;
+                tabs.children[i].setAttribute("aria-pressed", String(i === index));
+            });
+            $("workspace-status").textContent = "";
+        }
+        for (const [i, label] of ["Sign in", "Register"].entries()) {
+            const button = el("button", label);
+            button.type = "button";
+            button.onclick = () => choose(i);
+            tabs.append(button);
+        }
+        choose(params.get("mode") === "register" ? 1 : 0);
+        content.append(tabs, grid);
         return;
     }
     const c = card(user.username, user.role + " · " + user.email);
@@ -269,8 +249,12 @@ async function dashboard() {
         state,
     );
     finish();
-    content.append(c);
+    const create = document.createElement("details");
+    create.className = "new-plan";
+    create.append(el("summary", "Create a plan"), c);
+    content.append(create);
     const data = await planApi("list");
+    create.open = data.plans.length === 0;
     content.append(el("h2", "Saved maps"));
     const search = el("input");
     search.type = "search";
@@ -397,13 +381,11 @@ function publicationForm(c, p) {
     );
     finish();
     box.append(
-        el(
-            "p",
-            "Published maps show the latest saved plan revision. Copies are independent.",
-            "muted",
-        ),
+        el("p", "Published maps show the latest saved plan revision. Copies are independent.", "muted"),
     );
+    box.append(actionButton("Close", () => box.remove()));
     c.append(box);
+    box.scrollIntoView({ block: "nearest" });
 }
 async function scenarioPanel(c, p) {
     c.querySelector(".scenario-panel")?.remove();
@@ -490,7 +472,9 @@ async function scenarioPanel(c, p) {
         );
     }
     box.append(actionButton("New scenario", () => form(null)));
+    box.append(actionButton("Close", () => box.remove()));
     c.append(box);
+    box.scrollIntoView({ block: "nearest" });
 }
 async function gallery() {
     content.replaceChildren();
@@ -523,11 +507,9 @@ async function gallery() {
                     .toLowerCase()
                     .includes(search.value.toLowerCase()),
         )) {
-            const c = card(
-                p.title,
-                p.region + " · " + p.seats + " seats · " + p.username + " · Revision " + p.revision,
-            );
+            const c = card(p.title, p.seats + " seats · " + p.username + " · Revision " + p.revision);
             c.classList.add("gallery-card");
+            c.dataset.region = p.region;
             if (p.description) c.append(el("p", p.description));
             c.append(
                 actions(
@@ -551,7 +533,22 @@ async function gallery() {
             );
             grid.append(c);
         }
-        if (!grid.childElementCount) grid.append(el("p", "No public maps found."));
+        if (!grid.childElementCount) {
+            const empty = el(
+                "p",
+                plans.length ? "No maps match these filters. " : "No maps have been published yet. ",
+            );
+            empty.append(
+                plans.length
+                    ? actionButton("Clear filters", () => {
+                          search.value = "";
+                          filter.value = "All";
+                          render();
+                      })
+                    : linkButton("Open map editor", pageUrl("editor.html", { state })),
+            );
+            grid.append(empty);
+        }
     }
     search.oninput = filter.onchange = render;
     render();
@@ -596,9 +593,7 @@ async function admin() {
                                           await apiRequest("admin.php?action=account", {
                                               id: +u.user_id,
                                               status:
-                                                  u.account_status === "active"
-                                                      ? "suspended"
-                                                      : "active",
+                                                  u.account_status === "active" ? "suspended" : "active",
                                               reason,
                                           });
                                           await admin();
@@ -616,10 +611,7 @@ async function admin() {
                         p.title,
                         p.username,
                         p.visibility,
-                        badge(
-                            p.moderation_status,
-                            p.moderation_status === "visible" ? "ok" : "warn",
-                        ),
+                        badge(p.moderation_status, p.moderation_status === "visible" ? "ok" : "warn"),
                         actionButton(
                             p.moderation_status === "visible" ? "Hide" : "Restore",
                             async () => {
@@ -627,10 +619,7 @@ async function admin() {
                                 if (reason) {
                                     await apiRequest("admin.php?action=publication", {
                                         id: +p.publication_id,
-                                        status:
-                                            p.moderation_status === "visible"
-                                                ? "hidden"
-                                                : "visible",
+                                        status: p.moderation_status === "visible" ? "hidden" : "visible",
                                         reason,
                                     });
                                     await admin();
@@ -664,8 +653,16 @@ async function admin() {
             return;
         }
     } else {
+        content.setAttribute("aria-busy", "true");
+        content.replaceChildren(el("p", "Loading…", "muted"));
         await getSession();
         await { account, workspace: dashboard, gallery, admin }[page]();
     }
     if (accountSession?.user) $("account-link").textContent = accountSession.user.username;
-})().catch(showWorkspaceError);
+})()
+    .catch((error) => {
+        if (content.firstChild?.textContent === "Loading…") content.replaceChildren();
+        showWorkspaceError(error);
+        content.append(actionButton("Retry", () => location.reload()));
+    })
+    .finally(() => content.removeAttribute("aria-busy"));

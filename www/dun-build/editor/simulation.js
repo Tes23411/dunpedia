@@ -210,8 +210,7 @@ function calculateElection(assignments, seats, mode = "party") {
 
         const tied = groups.length > 1 && groups[0].votes === groups[1].votes;
 
-        const winner =
-            complete && !tied && seat.validVotes > 0 && groups.length > 0 ? groups[0] : null;
+        const winner = complete && !tied && seat.validVotes > 0 && groups.length > 0 ? groups[0] : null;
 
         const majority = winner && groups.length > 1 ? winner.votes - groups[1].votes : null;
 
@@ -310,9 +309,7 @@ function renderSimulation() {
         node(
             "p",
             "Mapped votes only. Not an official election result. " +
-                (simulationData.year !== 2018
-                    ? "Later-year geometry equivalence is unverified."
-                    : ""),
+                (simulationData.year !== 2018 ? "Later-year geometry equivalence is unverified." : ""),
         ),
 
         node("div", "Historical valid votes: " + fmt(proposed.validVotes)),
@@ -346,14 +343,28 @@ function renderSimulation() {
 function renderSeatDistribution(panel, baseline, proposed) {
     panel.append(node("h3", "Projected seat distribution"));
 
-    const keys = new Set([
-        ...baseline.seatDistribution.keys(),
+    const keys = new Set([...baseline.seatDistribution.keys(), ...proposed.seatDistribution.keys()]);
 
-        ...proposed.seatDistribution.keys(),
-    ]);
-
+    // The table retains all values, including groups with zero projected seats.
+    const distribution = node("div", "");
+    distribution.className = "seat-distribution";
+    const total = proposed.rows.length;
+    const groups = [...proposed.seatDistribution.values()]
+        .filter((g) => g.seats > 0)
+        .sort((a, b) => b.seats - a.seats);
+    if (proposed.unresolvedSeats) groups.push({ name: "Unresolved", seats: proposed.unresolvedSeats });
+    for (const group of groups) {
+        const label = node("div", "");
+        label.append(node("span", group.name), node("b", group.seats + " / " + total));
+        const track = node("div", "");
+        const fill = node("span", "");
+        fill.style.width = (100 * group.seats) / total + "%";
+        if (group.name === "Unresolved") fill.style.background = "#8796a8";
+        track.append(fill);
+        distribution.append(label, track);
+    }
+    if (groups.length) panel.append(distribution);
     const table = node("table", "");
-
     table.className = "simulation-table";
 
     function addRow(values, heading = false) {

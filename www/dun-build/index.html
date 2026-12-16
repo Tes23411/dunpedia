@@ -9,10 +9,11 @@
         <link href="vendor/maplibre/maplibre-gl.css" rel="stylesheet" />
         <link href="shared/map.css" rel="stylesheet" />
         <link href="wiki/directory.css" rel="stylesheet" />
-        <link href="shared/ui.css?v=33" rel="stylesheet" />
+        <link href="shared/ui.css?v=34" rel="stylesheet" />
+        <link rel="stylesheet" href="shared/design.css?v=34" />
         <meta name="referrer" content="no-referrer" />
     </head>
-    <body>
+    <body class="seat-page">
         <header>
             <strong class="logo"><i>✓</i> DUN<span>pedia</span></strong>
             <nav id="wiki-nav" class="wiki-nav"></nav>
@@ -39,10 +40,11 @@
             <div class="trail">Constituencies　 /　 Melaka　 /　 N.16</div>
             <div class="title">
                 <h1 id="title">Loading constituency...</h1>
-                <select disabled="" id="seat">
+                <select disabled="" id="seat" aria-label="Constituency">
                     <option>N.16 Ayer Keroh</option>
                 </select>
             </div>
+            <div id="seat-metrics"></div>
             <div class="columns">
                 <aside class="contents">
                     <b>Contents</b><a href="#intro">Overview</a
@@ -55,7 +57,7 @@
                 </aside>
                 <article>
                     <p id="intro">Loading electoral records...</p>
-                    <p id="summary"></p>
+                    
                     <h2 id="section-members">Elected members</h2>
                     <table>
                         <thead>
@@ -90,13 +92,14 @@
                     <div aria-label="Constituency map" class="district-map" id="inset"></div>
                     <p aria-live="polite" id="map-status">Loading map...</p>
                     <div id="facts"></div>
+                    <a class="ui-button" id="edit-boundaries">Open in map editor</a>
                 </aside>
             </div>
         </main>
         <script src="vendor/maplibre/maplibre-gl.js"></script>
-        <script src="shared/data.js"></script>
+        <script src="shared/data.js?v=34"></script>
         <script src="shared/map.js"></script>
-        <script src="shared/navigation.js?v=33"></script>
-        <script src="wiki/app.js?v=33"></script>
+        <script src="shared/navigation.js?v=34"></script>
+        <script src="wiki/app.js?v=34"></script>
     </body>
 </html>

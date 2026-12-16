@@ -111,6 +111,7 @@ async function createSeat() {
         return;
     }
 
+    recordEdit();
     proposedSeats.push({
         code: code,
         name: name,
@@ -158,6 +159,7 @@ async function dissolveSeat() {
         }
     }
 
+    recordEdit();
     for (const d of districts) {
         owners[d.dm] = destination;
     }
@@ -196,6 +198,7 @@ async function renameSeat() {
 
     if (name === seat.name) return;
 
+    recordEdit();
     seat.name = name;
 
     refreshSeatStructure();

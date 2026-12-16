@@ -56,14 +56,22 @@ function renderDirectorySearch(title, items, placeholder) {
     count.className = "directory-muted";
     const list = directoryElement("div");
     list.className = "directory-results";
-    function update() {
+    count.setAttribute("role", "status");
+    const more = directoryElement("button", "Show more");
+    more.className = "ui-button";
+    let limit = 30;
+    function update(append = false) {
         const q = input.value.trim().toLowerCase();
         const filtered = items.filter((i) =>
             [i.name, i.description, i.keywords].join(" ").toLowerCase().includes(q),
         );
-        count.textContent = filtered.length + " results";
-        list.replaceChildren();
-        for (const i of filtered) {
+        count.textContent =
+            filtered.length > limit
+                ? "Showing " + limit + " of " + filtered.length
+                : filtered.length + (filtered.length === 1 ? " result" : " results");
+        if (!append) list.replaceChildren();
+        more.hidden = filtered.length <= limit;
+        for (const i of filtered.slice(list.childElementCount, limit)) {
             const entry = directoryElement("article");
             entry.className = "directory-entry";
             const heading = directoryElement("h3");
@@ -73,8 +81,21 @@ function renderDirectorySearch(title, items, placeholder) {
         }
         if (!filtered.length) list.append(directoryElement("p", "No matching records found."));
     }
-    input.oninput = update;
-    content.append(input, count, list);
+    more.onclick = () => {
+        const next = list.childElementCount;
+        limit += 30;
+        update(true);
+        list.children[next]?.querySelector("a")?.focus();
+    };
+    input.oninput = () => {
+        limit = 30;
+        const url = new URL(location.href);
+        if (input.value) url.searchParams.set("q", input.value);
+        else url.searchParams.delete("q");
+        history.replaceState(null, "", url);
+        update();
+    };
+    content.append(input, count, list, more);
     update();
 }
 function partyLink(r) {
@@ -143,9 +164,7 @@ function renderPartyDirectory() {
     renderDirectorySearch("Political parties", partyItems(), "Search political parties");
 }
 function renderCandidateProfile(id) {
-    const rs = directoryData.records
-        .filter((r) => r.candidateId === id)
-        .sort((a, b) => b.year - a.year);
+    const rs = directoryData.records.filter((r) => r.candidateId === id).sort((a, b) => b.year - a.year);
     if (!rs.length) return setDirectoryTitle("Candidate not found", "Wiki / Candidates");
     const latest = rs[0],
         name = latest.name;
@@ -163,9 +182,7 @@ function renderCandidateProfile(id) {
         ),
     );
     if (latest.partyId)
-        content.append(
-            wikiLink("View party profile", directoryUrl("party", { id: latest.partyId })),
-        );
+        content.append(wikiLink("View party profile", directoryUrl("party", { id: latest.partyId })));
     if (id.startsWith("contest:"))
         content.append(directoryElement("p", "Identity is specific to this historical contest."));
     content.append(
@@ -213,14 +230,10 @@ function summarizePartyHistory(records) {
         s.candidates.add(r.candidateId);
         s.votes += Number(r.votes);
     }
-    return [...summaries.values()].sort(
-        (a, b) => b.year - a.year || a.region.localeCompare(b.region),
-    );
+    return [...summaries.values()].sort((a, b) => b.year - a.year || a.region.localeCompare(b.region));
 }
 function renderPartyProfile(id) {
-    const rs = directoryData.records
-        .filter((r) => r.partyId === id)
-        .sort((a, b) => b.year - a.year);
+    const rs = directoryData.records.filter((r) => r.partyId === id).sort((a, b) => b.year - a.year);
     if (!rs.length) return setDirectoryTitle("Party not found", "Wiki / Parties");
     const name = rs[0].party || rs[0].ballotParty || id;
     setDirectoryTitle(name, "Wiki / Parties / " + name);
@@ -240,13 +253,7 @@ function renderPartyProfile(id) {
         directoryElement("h2", "Historical candidates"),
         directoryTable(
             ["Year", "Candidate", "State", "Constituency", "Votes"],
-            rs.map((r) => [
-                r.year,
-                candidateLink(r),
-                r.region,
-                seatLink(r),
-                directoryNumber(r.votes),
-            ]),
+            rs.map((r) => [r.year, candidateLink(r), r.region, seatLink(r), directoryNumber(r.votes)]),
         ),
         directoryElement("p", "Results cover usable imported historical records only."),
     );
@@ -256,18 +263,14 @@ function renderDistrictDirectory() {
     renderDirectorySearch(
         "Polling districts — " + state,
         districtItems(
-            directoryData.districts.filter(
-                (d) => d.region === state && (!seat || d.original === seat),
-            ),
+            directoryData.districts.filter((d) => d.region === state && (!seat || d.original === seat)),
         ),
         "Search polling districts or DM codes",
     );
 }
 async function renderDistrictProfile(dm) {
     if (!dm) return setDirectoryTitle("Polling district not found", "Wiki / Polling districts");
-    const result = await fetchDirectory(
-        pageUrl("api/directory.php", { type: "district", state, dm }),
-    );
+    const result = await fetchDirectory(pageUrl("api/directory.php", { type: "district", state, dm }));
     const d = result.district;
     setDirectoryTitle(d.name, "Wiki / " + d.region + " / " + d.original + " / " + d.name);
     const content = $("directory-content");
@@ -366,14 +369,24 @@ function connectDirectoryNavigation() {
     $("browse-candidates").href = directoryUrl("candidates");
     $("browse-parties").href = directoryUrl("parties");
     $("browse-districts").href = directoryUrl("districts");
+    for (const a of document.querySelectorAll(".directory-sidebar a")) {
+        if (isCurrentPage(a.href)) a.setAttribute("aria-current", "page");
+    }
     const select = $("directory-state");
+    // Search and identity records span both states. Only show a state selector on scoped pages.
+    if (["search", "candidates", "candidate", "party", "parties"].includes(directoryType)) {
+        select.hidden = true;
+        select.previousElementSibling.hidden = true;
+    }
     select.value = state;
     select.onchange = () =>
         (location.href = directoryUrl(
-            ["elections", "redelineation", "districts"].includes(directoryType)
+            ["elections", "redelineation", "districts", "candidates", "parties", "search"].includes(
+                directoryType,
+            )
                 ? directoryType
                 : "districts",
-            { state: select.value },
+            { state: select.value, q: new URLSearchParams(location.search).get("q") },
         ));
 }
 async function fetchDirectory(url) {
@@ -476,7 +489,18 @@ async function renderElectionWiki() {
             ),
             directoryTable(
                 ["Ballot affiliation", "Recorded constituency leads"],
-                [...winners].sort((a, b) => b[1] - a[1]),
+                [...winners]
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([party, n]) => {
+                        const cell = node("div", "");
+                        cell.className = "lead-count";
+                        const track = node("i", "");
+                        const fill = node("span", "");
+                        fill.style.width = (100 * n) / rows.length + "%";
+                        track.append(fill);
+                        cell.append(node("b", n), track);
+                        return [party, cell];
+                    }),
             ),
             directoryTable(
                 [
@@ -495,7 +519,10 @@ async function renderElectionWiki() {
             ),
         );
     }
-    filter.onchange = render;
+    filter.onchange = () => {
+        history.replaceState(null, "", directoryUrl("elections", { year: filter.value }));
+        render();
+    };
     render();
 }
 async function renderRedelineationWiki() {
