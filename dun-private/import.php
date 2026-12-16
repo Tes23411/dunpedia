@@ -1,5 +1,8 @@
 <?php
-// Fresh installation or repeat import of the SAME baseline. No table drops or draft writes.
+// php import.php              Baseline + ten sample maps (requires MySQL routine privileges).
+// php import.php --base-only  Baseline only.
+// php import.php --full       Also rebuild adjacency and import election results.
+// Install requirements.txt first for --full. Set DUN_PYTHON to override python.
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 define('DUN_SETUP',true);
 require __DIR__.'/db.php';
@@ -10,6 +13,38 @@ function loadJson(string $path): array {
 }
 function encodeJson($value): string {
     return json_encode($value,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+}
+function seedGallery(PDO $db): void {
+    // DELIMITER is a MySQL client command. Send the complete routine to PDO instead.
+    $sql=file_get_contents(__DIR__.'/DUNpedia-Community.sql');
+    if ($sql===false) throw new RuntimeException('Missing DUNpedia-Community.sql');
+    $start=strpos($sql,'CREATE PROCEDURE dp_seed_gallery_61bc207a()');
+    $end=strpos($sql,'END$$');
+    if ($start===false || $end===false || $end<=$start) throw new RuntimeException('Invalid gallery SQL');
+    $name='dp_gallery_'.bin2hex(random_bytes(8));
+    $routine=str_replace('dp_seed_gallery_61bc207a',$name,substr($sql,$start,$end+3-$start));
+    $db->exec($routine);
+    try {
+        $result=$db->query("CALL $name()");
+        do {
+            if ($result->columnCount()) foreach ($result->fetchAll() as $row) echo encodeJson($row)."\n";
+        } while ($result->nextRowset());
+    } finally {
+        if (isset($result)) $result->closeCursor();
+        $db->exec("DROP PROCEDURE IF EXISTS $name");
+    }
+}
+function runImporter(string $file, array $config): void {
+    echo "Running $file. Enter your MySQL password when prompted.\n";
+    $cmd=[getenv('DUN_PYTHON') ?: 'python',__DIR__.'/'.$file,'--host',$config['host'],
+          '--port',(string)$config['port'],'--database',$config['name'],'--user',$config['user']];
+    $process=proc_open($cmd,[STDIN,STDOUT,STDERR],$pipes,__DIR__);
+    if (!is_resource($process) || proc_close($process)!==0)
+        throw new RuntimeException("$file failed. Earlier completed steps remain saved.");
+}
+$mode=$argv[1]??'';
+if ($argc>2 || !in_array($mode,['','--base-only','--full'],true)) {
+    fwrite(STDERR,"Usage: php import.php [--base-only|--full]\n"); exit(2);
 }
 $db=null;
 try {
@@ -59,7 +94,13 @@ try {
     if ((int)$db->query("SELECT COUNT(*) FROM district WHERE geometry_geojson IS NULL OR COALESCE(geometry_geojson->>'$.type','') NOT IN ('Polygon','MultiPolygon') OR COALESCE(JSON_TYPE(geometry_geojson->'$.coordinates'),'') <> 'ARRAY' OR COALESCE(JSON_LENGTH(geometry_geojson->'$.coordinates'),0)=0")->fetchColumn()!==0) throw new RuntimeException('JSON structure validation failed');
     $db->commit();
     $db->exec('ALTER TABLE district MODIFY COLUMN geometry_geojson JSON NOT NULL');
-    echo "Import complete: 84 seats, 1160 boundaries. Drafts unchanged.\n";
+    echo "Baseline saved: 84 seats, 1160 boundaries.\n";
+    if ($mode!=='--base-only') seedGallery($db);
+    if ($mode==='--full') {
+        runImporter('update_database.py',$c);
+        runImporter('import_simulation.py',$c);
+    }
+    echo "Import complete.\n";
 } catch(Throwable $e) {
     if ($db && $db->inTransaction()) $db->rollBack();
     fwrite(STDERR,'Setup failed: '.$e->getMessage()."\n"); exit(1);
