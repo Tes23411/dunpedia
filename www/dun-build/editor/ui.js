@@ -259,7 +259,7 @@ function buildComparisonReport() {
                     analyticsPercent(now.malapportionment),
                 ],
                 ["Largest / smallest", analyticsRatio(base.ratio), analyticsRatio(now.ratio)],
-                ["Within ±5%", base.withinTarget, now.withinTarget],
+                ["Within " + balanceLabel(), base.withinTarget, now.withinTarget],
                 ["Disconnected seats", graphCount(bGraph), graphCount(nGraph)],
             ],
         ),

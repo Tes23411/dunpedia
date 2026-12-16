@@ -153,8 +153,8 @@ function renderSeats() {
 
         if (deviation !== null) {
             deviationText.className =
-                deviation < -ELECTORATE_TOLERANCE ? "below-range" :
-                deviation > ELECTORATE_TOLERANCE ? "analytics-bad" : "in-range";
+                deviation < lowerLimit ? "below-range" :
+                deviation > upperLimit ? "analytics-bad" : "in-range";
         }
 
         figures.append(node("b", fmt(totals[s.code])), deviationText);

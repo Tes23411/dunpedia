@@ -1,6 +1,9 @@
 let originalAnalytics = null;
 
-const ELECTORATE_TOLERANCE = 5;
+let lowerLimit = -5, upperLimit = 5;
+function balanceLabel() {
+    return signedNumber(lowerLimit) + "% to " + signedNumber(upperLimit) + "%";
+}
 
 const SEVERE_DEVIATION = 25;
 
@@ -54,9 +57,9 @@ function calculateDistribution(rows) {
 
         if (d < -SEVERE_DEVIATION) {
             groups[0].count++;
-        } else if (d < -ELECTORATE_TOLERANCE) {
+        } else if (d < lowerLimit) {
             groups[1].count++;
-        } else if (d <= ELECTORATE_TOLERANCE) {
+        } else if (d <= upperLimit) {
             groups[2].count++;
         } else if (d <= SEVERE_DEVIATION) {
             groups[3].count++;
@@ -94,7 +97,7 @@ function calculateAnalytics(totals) {
     const ratio = smallest && largest && smallest.voters > 0 ? largest.voters / smallest.voters : null;
 
     const withinTarget = rows.filter(
-        (row) => row.deviation !== null && Math.abs(row.deviation) <= ELECTORATE_TOLERANCE,
+        (row) => row.deviation !== null && row.deviation >= lowerLimit && row.deviation <= upperLimit,
     ).length;
 
     return {
@@ -238,7 +241,7 @@ function renderComparison(baseline, proposed) {
 
     addRow(["Largest / smallest", analyticsRatio(baseline.ratio), analyticsRatio(proposed.ratio)]);
 
-    addRow(["Within target", baseline.withinTarget, proposed.withinTarget]);
+    addRow(["Within " + balanceLabel(), baseline.withinTarget, proposed.withinTarget]);
 
     panel.append(table);
 

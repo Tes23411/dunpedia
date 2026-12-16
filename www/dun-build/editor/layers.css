@@ -33,3 +33,27 @@
 }
 .editor-page .seat-figures .below-range {color:#586578}
 .editor-page .seat-figures .in-range {color:#125cbd}
+
+.limit-row, .limit-scale {display:flex;align-items:center;justify-content:space-between}
+.limit-row {margin-top:6px;color:#163b70;font-size:14px}
+.editor-page #reset-limits {font-size:11px;padding:4px 7px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#174c9c}
+.limit-scale {font-size:11px;color:#526277;margin:-3px 0 4px}
+.balance-track {display:flex;align-items:center}
+.balance-track input[type=range] {
+    appearance:none; -webkit-appearance:none; cursor:ew-resize;
+    min-width:0; width:50%; height:36px; padding:0; margin:0;
+    border:none; border-radius:0; box-shadow:none; touch-action:pan-y;
+    background:linear-gradient(to right,var(--left) var(--cut),var(--right) var(--cut)) center / 100% 6px no-repeat;
+}
+#lower-limit {--left:#87929f;--right:#1672e1}
+#upper-limit {--left:#1672e1;--right:#e33443}
+.balance-track input::-webkit-slider-thumb {
+    appearance:none; width:20px; height:20px; background:white;
+    border:3px solid #134ba4; border-radius:50%; box-shadow:0 1px 3px #142d5244;
+}
+.balance-track input::-moz-range-thumb {
+    box-sizing:border-box; width:20px; height:20px; background:white;
+    border:3px solid #134ba4; border-radius:50%;
+}
+.balance-track input:focus-visible {outline:2px solid #1761c2;outline-offset:1px}
+#elector-band {font-weight:600;color:#1e497c}

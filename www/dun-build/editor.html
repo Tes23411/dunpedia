@@ -12,7 +12,7 @@
         <link rel="stylesheet" href="editor/simulation.css" />
         <link rel="stylesheet" href="shared/ui.css?v=34" />
         <link rel="stylesheet" href="shared/design.css?v=34" />
-        <link rel="stylesheet" href="editor/layers.css?v=37" />
+        <link rel="stylesheet" href="editor/layers.css?v=38" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
     </head>
     <body class="editor-page">
@@ -74,6 +74,16 @@
                 </select>
                 <div id="balance-key">
                     <div id="range-label"></div>
+                    <div class="limit-row">
+                        <strong id="limits"></strong>
+                        <button type="button" id="reset-limits">Reset ±5%</button>
+                    </div>
+                    <div class="balance-track" role="group" aria-label="Electorate deviation limits">
+                        <input type="range" id="lower-limit" aria-label="Lower deviation" min="-25" max="0" step="1" value="-5">
+                        <input type="range" id="upper-limit" aria-label="Upper deviation" min="0" max="25" step="1" value="5">
+                    </div>
+                    <div class="limit-scale"><span>−25%</span><span>0%</span><span>+25%</span></div>
+                    <div id="elector-band"></div>
                     <div class="swatches"><span>Under</span><span>Within</span><span>Over</span></div>
                 </div>
                 <div id="seat-key" hidden>Colours match the constituency list.</div>
@@ -180,13 +190,13 @@
         <script src="shared/navigation.js?v=34"></script>
         <script src="shared/account.js?v=34"></script>
         <script src="shared/map.js?v=34"></script>
-        <script src="editor/analytics.js?v=37"></script>
-        <script src="editor/seats.js?v=37"></script>
-        <script src="editor/draft.js?v=37"></script>
-        <script src="editor/simulation.js?v=37"></script>
-        <script src="editor/ui.js?v=37"></script>
-        <script src="editor/history.js?v=37"></script>
-        <script src="editor/layers.js?v=37"></script>
-        <script src="editor/app.js?v=37"></script>
+        <script src="editor/analytics.js?v=38"></script>
+        <script src="editor/seats.js?v=38"></script>
+        <script src="editor/draft.js?v=38"></script>
+        <script src="editor/simulation.js?v=38"></script>
+        <script src="editor/ui.js?v=38"></script>
+        <script src="editor/history.js?v=38"></script>
+        <script src="editor/layers.js?v=38"></script>
+        <script src="editor/app.js?v=38"></script>
     </body>
 </html>
