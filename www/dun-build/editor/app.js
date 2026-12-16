@@ -127,6 +127,7 @@ function renderSeats() {
     const totals = calculateTotals();
     const total = Object.values(totals).reduce((sum, voters) => sum + voters, 0);
     const average = total / proposedSeats.length;
+    refreshDistrictColors(totals, average);
     const container = $("seats");
 
     container.replaceChildren();
@@ -136,7 +137,7 @@ function renderSeats() {
         btn.type = "button";
         btn.dataset.code = s.code;
         btn.dataset.search = (s.code + " " + s.name).toLowerCase();
-        btn.style.borderLeftColor = seatColors.get(s.code);
+        btn.style.borderLeftColor = dunColors.get(s.code);
 
         const label = node("span", s.code + " " + s.name);
         label.className = "seat-label";
@@ -152,7 +153,8 @@ function renderSeats() {
 
         if (deviation !== null) {
             deviationText.className =
-                Math.abs(deviation) <= ELECTORATE_TOLERANCE ? "analytics-good" : "analytics-bad";
+                deviation < -ELECTORATE_TOLERANCE ? "below-range" :
+                deviation > ELECTORATE_TOLERANCE ? "analytics-bad" : "in-range";
         }
 
         figures.append(node("b", fmt(totals[s.code])), deviationText);
@@ -182,31 +184,17 @@ function renderSeats() {
     renderValidation();
 }
 
-function paintDistrict(dm) {
-    const owner = owners[dm];
-
-    editorMap.setFeatureState(
-        {
-            source: "districts",
-            id: dm,
-        },
-        {
-            owner: owner,
-            color: seatColors.get(owner),
-        },
-    );
-}
-
 function updateTargetHighlight() {
     $("destination").textContent = "To " + target + " · " + seatByCode.get(target).name;
-    $("destination").style.borderLeftColor = seatColors.get(target);
+    $("destination").style.borderLeftColor = dunColors.get(target);
     updateMapLabel();
+    updateDunBorders();
 
     editorMap.setPaintProperty("district-fill", "fill-opacity", [
         "case",
         ["==", ["feature-state", "owner"], target],
-        0.95,
-        0.6,
+        0.59,
+        0.40,
     ]);
 }
 
@@ -240,6 +228,10 @@ function initialiseEditorMap(geojson) {
     editorMap = createDistrictMap("map", geojson);
 
     editorMap.on("error", (event) => {
+        if (event.sourceId === "osm" || String(event.error?.message).includes("tile.openstreetmap.org")) {
+            $("tile-warning").hidden = false;
+            return;
+        }
         console.error(event.error);
 
         $("status").textContent = "Map error: " + (event.error?.message || "Unknown error");
@@ -252,12 +244,7 @@ function initialiseEditorMap(geojson) {
                 ["coalesce", ["feature-state", "color"], "#94a3b8"],
             ]);
 
-            for (const d of data.districts) {
-                paintDistrict(d.dm);
-            }
-
-            updateTargetHighlight();
-
+            installEditorLayers(geojson);
             renderSeats();
 
             connectDraftControls();
@@ -349,9 +336,6 @@ function transferDistrict(dm) {
     // Change proposed ownership.
     owners[dm] = destination;
     updateDirtyState();
-
-    // Update only the affected map feature.
-    paintDistrict(dm);
 
     // Refresh constituency electorate totals.
     renderSeats();

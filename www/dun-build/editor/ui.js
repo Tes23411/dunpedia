@@ -15,13 +15,14 @@ function filterSeats() {
     $("seat-search-empty").hidden = n !== 0;
 }
 function switchAnalyticsTab(tab) {
-    const e = tab === "electorate";
-    $("editor-summary").hidden = !e;
-    $("simulation-panel").hidden = e;
-    $("tab-electorate").setAttribute("aria-pressed", String(e));
-    $("tab-election").setAttribute("aria-pressed", String(!e));
-    if (e) renderAnalytics();
-    else renderSimulation();
+    for (const [name,id] of [["electorate","edit-panel"],["comparison","comparison-panel"],["election","simulation-panel"]]) {
+        $(id).hidden = name !== tab;
+        $("tab-"+name).setAttribute("aria-pressed",String(name === tab));
+    }
+    $("filter-panel").hidden = tab !== "electorate";
+    $("tools-panel").scrollTop = 0;
+    if (tab === "election") renderSimulation();
+    else renderAnalytics();
 }
 function updateDraftIndicator() {
     if (!$("draft-indicator")) return;
@@ -335,6 +336,7 @@ function connectEditorUI() {
     });
     $("seat-search").oninput = filterSeats;
     $("tab-electorate").onclick = () => switchAnalyticsTab("electorate");
+    $("tab-comparison").onclick = () => switchAnalyticsTab("comparison");
     $("tab-election").onclick = () => switchAnalyticsTab("election");
     $("toggle-tools").onclick = () => setMobilePanel("tools");
     $("toggle-seats").onclick = () => setMobilePanel("seats");
@@ -378,5 +380,6 @@ function connectEditorUI() {
     updateDraftIndicator();
     filterSeats();
     loadAdjacency();
+    if (editorParams.get("view") === "comparison") switchAnalyticsTab("comparison");
     if (editorParams.get("view") === "election") switchAnalyticsTab("election");
 }

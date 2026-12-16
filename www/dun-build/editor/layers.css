@@ -1,0 +1,35 @@
+.editor-page .view-tabs {
+    display:flex; gap:3px; padding:4px; margin:0 0 14px; background:#eef3fa;
+    border-radius:10px; position:sticky; top:0; z-index:2;
+}
+.editor-page .view-tabs button {
+    flex:1; font:600 12px/1.3 system-ui; color:#475569; background:transparent;
+    padding:9px 2px; min-width:0; border:none; border-radius:7px;
+}
+.editor-page .view-tabs button:hover {background:#dae7f8}
+.editor-page .view-tabs button[aria-pressed=true] {color:white; background:#144fae}
+.filter-label {font-size:12px;font-weight:650}
+#map-filter {width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:7px;margin:5px 0;background:white;color:#193151;font-size:13px}
+#balance-key,#seat-key,.osm-toggle,#tile-warning {font:12px/1.55 system-ui;color:#465872}
+.swatches,.osm-toggle {display:flex;align-items:center;gap:6px;margin:7px 0 10px}
+.swatches {justify-content:space-between}
+.swatches span:before {content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:#87929f}
+.swatches span:nth-child(2):before {background:#1672e1}
+.swatches span:last-child:before {background:#e33443}
+.osm-toggle input {width:15px;height:15px;margin:0;accent-color:#144fae}
+#comparison-panel {font:12px/1.6 system-ui}
+#comparison-panel h3 {font-size:14px;margin:16px 0 8px}
+#report-open {width:100%;white-space:normal}
+#simulation-panel {padding:0;margin:0;border:0}
+.editor-page .osm-credit {position:absolute;right:0;bottom:0;z-index:24;background:#fffffff5;color:#173252;padding:1px 5px;font:11px/14px system-ui;text-decoration:underline}
+.editor-page #status {bottom:18px}
+.editor-page #map .maplibregl-ctrl-bottom-right {bottom:0;right:178px}
+.editor-page #map .maplibregl-ctrl-attrib {margin:0;font-size:10px;line-height:16px}
+@media(max-width:980px){
+    .editor-page #map .maplibregl-ctrl-bottom-right {bottom:60px;right:4px}
+}
+@media(min-width:981px) and (max-width:1150px){
+    .editor-page .view-tabs button {font-size:11px}
+}
+.editor-page .seat-figures .below-range {color:#586578}
+.editor-page .seat-figures .in-range {color:#125cbd}

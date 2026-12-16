@@ -62,17 +62,11 @@ function refreshSeatStructure() {
 
     assignSeatColors();
 
-    for (const d of data.districts) {
-        paintDistrict(d.dm);
-    }
-
     if (!seatByCode.has(target)) {
         target = proposedSeats[0].code;
     }
 
     transferHistory.clear();
-
-    updateTargetHighlight();
 
     updateDirtyState();
     renderSeats();

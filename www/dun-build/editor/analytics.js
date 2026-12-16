@@ -11,7 +11,7 @@ function getBaselineOwners() {
 function electorateDeviation(voters, average) {
     if (average <= 0) return null;
 
-    return (voters / average - 1) * 100;
+    return Number(((voters / average - 1) * 100).toFixed(10));
 }
 
 function calculateMalapportionment(totals) {
@@ -149,7 +149,7 @@ function analyticsSeatName(row) {
 }
 
 function renderAnalytics() {
-    if ($("editor-summary").hidden) return;
+    if (!$("simulation-panel").hidden) return;
 
     const baseline = (originalAnalytics ??= calculateAnalytics(
         calculateTotals(getBaselineOwners(), data.seats),
@@ -183,6 +183,30 @@ function renderAnalytics() {
         panel.append(warning);
     }
 
+    // Largest and smallest constituencies
+    if (proposed.largest && proposed.smallest) {
+        panel.append(
+            node("h3", "Largest constituency"),
+
+            node("div", analyticsSeatName(proposed.largest)),
+
+            node("strong", fmt(proposed.largest.voters)),
+
+            node("h3", "Smallest constituency"),
+
+            node("div", analyticsSeatName(proposed.smallest)),
+
+            node("strong", fmt(proposed.smallest.voters)),
+        );
+    }
+
+    renderDistribution(panel, proposed);
+    if (!$("comparison-panel").hidden) renderComparison(baseline, proposed);
+}
+
+function renderComparison(baseline, proposed) {
+    const panel = $("comparison-results");
+    panel.replaceChildren();
     // Baseline versus proposed comparison
     panel.append(node("h3", "Boundary comparison"));
 
@@ -230,29 +254,10 @@ function renderAnalytics() {
         panel.append(result);
     }
 
-    // Largest and smallest constituencies
-    if (proposed.largest && proposed.smallest) {
-        panel.append(
-            node("h3", "Largest constituency"),
-
-            node("div", analyticsSeatName(proposed.largest)),
-
-            node("strong", fmt(proposed.largest.voters)),
-
-            node("h3", "Smallest constituency"),
-
-            node("div", analyticsSeatName(proposed.smallest)),
-
-            node("strong", fmt(proposed.smallest.voters)),
-        );
-    }
-
-    renderDistribution(panel, baseline, proposed);
-
     renderSelectedAnalytics(panel, baseline, proposed);
 }
 
-function renderDistribution(panel, baseline, proposed) {
+function renderDistribution(panel, proposed) {
     panel.append(node("h3", "Electorate distribution"));
 
     if (proposed.average <= 0) {
@@ -261,10 +266,9 @@ function renderDistribution(panel, baseline, proposed) {
         return;
     }
 
-    const colors = ["#dc2626", "#f59e0b", "#16a34a", "#f59e0b", "#dc2626"];
+    const colors = ["#546274", "#87929f", "#1672e1", "#e33443", "#ac172c"];
 
     for (let i = 0; i < proposed.distribution.length; i++) {
-        const original = baseline.distribution[i];
 
         const current = proposed.distribution[i];
 
@@ -272,7 +276,7 @@ function renderDistribution(panel, baseline, proposed) {
 
         item.className = "distribution-item";
 
-        const heading = node("div", current.label + " · " + original.count + " → " + current.count);
+        const heading = node("div", current.label + " · " + current.count);
 
         heading.className = "distribution-label";
 

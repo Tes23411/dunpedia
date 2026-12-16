@@ -12,7 +12,8 @@
         <link rel="stylesheet" href="editor/simulation.css" />
         <link rel="stylesheet" href="shared/ui.css?v=34" />
         <link rel="stylesheet" href="shared/design.css?v=34" />
-        <meta name="referrer" content="no-referrer" />
+        <link rel="stylesheet" href="editor/layers.css?v=37" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
     </head>
     <body class="editor-page">
         <header>
@@ -34,6 +35,7 @@
         </header>
         <main>
             <div id="map" class="district-map" aria-label="Polling district map"></div>
+            <a class="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
             <div class="tag">Loading boundaries...</div>
             <div class="map-tools" role="group" aria-label="Map controls">
                 <button id="undo" disabled title="Undo (Ctrl+Z)" aria-label="Undo"></button>
@@ -59,23 +61,42 @@
                 </button>
             </div>
             <aside class="tools" id="tools-panel">
-                <h2>Tools &amp; analytics</h2>
+                <div class="view-tabs" role="group" aria-label="Workspace view">
+                    <button id="tab-electorate" aria-controls="edit-panel" aria-pressed="true">Editor</button>
+                    <button id="tab-comparison" aria-controls="comparison-panel" aria-pressed="false">Compare</button>
+                    <button id="tab-election" aria-controls="simulation-panel" aria-pressed="false">Simulate</button>
+                </div>
+                <section id="filter-panel">
+                <label class="filter-label" for="map-filter">Map filter</label>
+                <select id="map-filter">
+                    <option value="balance">Electorate balance</option>
+                    <option value="seat">Individual DUN colours</option>
+                </select>
+                <div id="balance-key">
+                    <div id="range-label"></div>
+                    <div class="swatches"><span>Under</span><span>Within</span><span>Over</span></div>
+                </div>
+                <div id="seat-key" hidden>Colours match the constituency list.</div>
+                <label class="osm-toggle"><input type="checkbox" id="osm-visible" checked> OpenStreetMap</label>
+                <small id="tile-warning" hidden>Some background tiles could not load. District editing is still available.</small>
+                </section>
                 <div class="mode-switch" role="group" aria-label="District interaction">
                     <button id="edit-mode" aria-pressed="true">Edit</button>
                     <button id="inspect-mode" aria-pressed="false">Inspect</button>
                 </div>
                 <h3 id="destination">Destination</h3>
+                <section id="edit-panel">
                 <p id="mode-help">
                     Choose a seat, then click a district to move it. Click again to reverse.
                 </p>
                 <div id="selection-info">Hover over a polling district.</div>
                 <div id="validation-status" class="validation-status">Checking geography…</div>
-                <button id="report-open" type="button" class="ui-button">Comparison report</button>
-                <div class="analytics-tabs">
-                    <button type="button" id="tab-electorate" aria-pressed="true">Electorate</button
-                    ><button type="button" id="tab-election" aria-pressed="false">Election</button>
-                </div>
                 <div id="editor-summary">Loading electorate data...</div>
+                </section>
+                <section id="comparison-panel" hidden>
+                    <button id="report-open" type="button" class="ui-button">Open full comparison report</button>
+                    <div id="comparison-results"></div>
+                </section>
                 <section id="simulation-panel" hidden>
                     <h2>Election simulation</h2>
 
@@ -159,12 +180,13 @@
         <script src="shared/navigation.js?v=34"></script>
         <script src="shared/account.js?v=34"></script>
         <script src="shared/map.js?v=34"></script>
-        <script src="editor/analytics.js?v=34"></script>
-        <script src="editor/seats.js?v=34"></script>
-        <script src="editor/draft.js?v=34"></script>
-        <script src="editor/simulation.js?v=34"></script>
-        <script src="editor/ui.js?v=34"></script>
-        <script src="editor/history.js?v=34"></script>
-        <script src="editor/app.js?v=34"></script>
+        <script src="editor/analytics.js?v=37"></script>
+        <script src="editor/seats.js?v=37"></script>
+        <script src="editor/draft.js?v=37"></script>
+        <script src="editor/simulation.js?v=37"></script>
+        <script src="editor/ui.js?v=37"></script>
+        <script src="editor/history.js?v=37"></script>
+        <script src="editor/layers.js?v=37"></script>
+        <script src="editor/app.js?v=37"></script>
     </body>
 </html>
