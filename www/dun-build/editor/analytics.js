@@ -152,6 +152,12 @@ function analyticsSeatName(row) {
 }
 
 function renderAnalytics() {
+    $("report-open").disabled = hasGaps();
+    if (hasGaps()) {
+        $("editor-summary").textContent = "Statewide statistics resume when all districts are assigned.";
+        $("comparison-results").textContent = "Assign all districts before comparison.";
+        return;
+    }
     if (!$("simulation-panel").hidden) return;
 
     const baseline = (originalAnalytics ??= calculateAnalytics(
@@ -313,7 +319,7 @@ function renderSelectedAnalytics(panel, baseline, proposed) {
     const difference = current.voters - (original?.voters ?? 0);
 
     panel.append(
-        node("h3", "Selected constituency"),
+        node("h3", "Comparison by code"), node("small","Renumbering can change which area a code represents."),
 
         node("strong", analyticsSeatName(current)),
 

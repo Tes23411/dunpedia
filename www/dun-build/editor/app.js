@@ -113,6 +113,7 @@ function calculateTotals(assignments = owners, seats = proposedSeats) {
     for (const d of data.districts) {
         const owner = assignments[d.dm];
 
+        if (owner === null) continue;
         if (!Object.hasOwn(totals, owner)) {
             throw Error("Invalid district assignment: " + d.dm);
         }
@@ -125,7 +126,7 @@ function calculateTotals(assignments = owners, seats = proposedSeats) {
 
 function renderSeats() {
     const totals = calculateTotals();
-    const total = Object.values(totals).reduce((sum, voters) => sum + voters, 0);
+    const total = data.districts.reduce((sum, d) => sum + d.voters, 0);
     const average = total / proposedSeats.length;
     refreshDistrictColors(totals, average);
     const container = $("seats");
@@ -139,7 +140,18 @@ function renderSeats() {
         btn.dataset.search = (s.code + " " + s.name).toLowerCase();
         btn.style.borderLeftColor = dunColors.get(s.code);
 
-        const label = node("span", s.code + " " + s.name);
+        const label = node("span", "");
+        const code = node("span", s.code), name = node("span", s.name);
+        code.className = "seat-number";
+        code.title = "Change seat number";
+        code.onclick = e => { e.stopPropagation(); editCode(s.code); };
+        name.title = "Double-click to rename";
+        name.ondblclick = e => { e.preventDefault(); renameSeat(s.code); };
+        btn.onkeydown = e => {
+            if (e.key === "F2") { e.preventDefault(); renameSeat(s.code); }
+            if (e.key === "F4") { e.preventDefault(); editCode(s.code); }
+        };
+        label.append(code," ",name);
         label.className = "seat-label";
 
         const deviation = electorateDeviation(totals[s.code], average);
@@ -161,9 +173,9 @@ function renderSeats() {
         btn.append(label, figures);
         btn.setAttribute("aria-pressed", String(s.code === target));
 
-        btn.onclick = () => {
+        btn.onclick = (event) => {
             target = s.code;
-            if (document.body.dataset.panel === "seats") setMobilePanel("");
+            if (document.body.dataset.panel === "seats" && !label.contains(event?.target)) setMobilePanel("");
             for (const button of $("seats").children)
                 button.setAttribute("aria-pressed", String(button.dataset.code === target));
             renderAnalytics();
@@ -175,8 +187,7 @@ function renderSeats() {
         container.append(btn);
     }
 
-    const count = $("count");
-    if (count) count.textContent = proposedSeats.length + " seats";
+    $("seat-count").value = proposedSeats.length;
 
     renderAnalytics();
     renderSimulation();
@@ -185,9 +196,7 @@ function renderSeats() {
 }
 
 function updateTargetHighlight() {
-    $("destination").textContent = "To " + target + " · " + seatByCode.get(target).name;
-    $("destination").style.borderLeftColor = dunColors.get(target);
-    updateMapLabel();
+    renderDunInfo();
     updateDunBorders();
 
     editorMap.setPaintProperty("district-fill", "fill-opacity", [
@@ -298,7 +307,7 @@ function transferDistrict(dm) {
 
     const current = owners[dm];
 
-    if (!seatByCode.has(current)) {
+    if (current !== null && !seatByCode.has(current)) {
         return;
     }
 
@@ -310,7 +319,7 @@ function transferDistrict(dm) {
 
     if (current === target) {
         // Reverse the latest transfer if available.
-        if (!previous || previous.to !== current || !seatByCode.has(previous.from)) {
+        if (!previous || previous.to !== current || (previous.from !== null && !seatByCode.has(previous.from))) {
             $("status").textContent = "District already belongs to " + target;
 
             return;
@@ -351,9 +360,9 @@ function transferDistrict(dm) {
         (reversed ? "Reversed: " : "Transferred: ") +
         dm +
         " · " +
-        current +
+        (current ?? "Unassigned") +
         " → " +
-        destination +
+        (destination ?? "Unassigned") +
         (dirty ? " · Unsaved changes" : "");
 }
 
@@ -370,9 +379,9 @@ async function start() {
 
     $("plan").textContent = activePlanName || state + " temporary draft";
 
-    const tag = document.querySelector(".tag");
-    if (tag) tag.textContent = state + " · 2018 boundaries";
 
+
+    indexNorth(geojson);
     initialiseEditorMap(geojson);
 }
 
@@ -408,7 +417,7 @@ function showDistrictInfo(dm) {
 
         node("span", "Original: " + district.original),
 
-        node("span", "Current: " + owner.code + " " + owner.name),
+        node("span", owner ? "Current: " + owner.code + " " + owner.name : "Unassigned"),
 
         node("span", "Electors: " + fmt(district.voters)),
     );
@@ -426,7 +435,7 @@ function connectEditorTransfers() {
             showDistrictInfo(dm);
             const district = districtById.get(dm);
             $("status").textContent =
-                district.name + " · " + owners[dm] + " · " + fmt(district.voters) + " electors";
+                district.name + " · " + (owners[dm] ?? "Unassigned") + " · " + fmt(district.voters) + " electors";
             return;
         }
         transferDistrict(dm);

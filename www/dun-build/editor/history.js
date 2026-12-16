@@ -83,18 +83,12 @@ function connectMapTools(geojson) {
     fit();
     if (editorParams.has("seat") && target === editorParams.get("seat")) fit(true);
 }
-function updateMapLabel() {
-    document.querySelector(".tag").textContent =
-        document.body.dataset.inspect === "true"
-            ? "Inspect · Click a district for details"
-            : $("destination").textContent;
-}
 function connectModes() {
     const modes = document.querySelector(".mode-switch");
     const mobile = matchMedia("(max-width:980px)");
     function positionModes() {
         if (mobile.matches) document.querySelector(".mobile-panel-controls").prepend(modes);
-        else $("destination").before(modes);
+        else $("dun-info").before(modes);
     }
     positionModes();
     mobile.addEventListener("change", positionModes);
@@ -111,7 +105,7 @@ function connectModes() {
             ? "Inspect mode · District assignments locked on the map"
             : "Edit mode · Click a district to transfer it";
         if (mobile.matches) setMobilePanel("");
-        updateMapLabel();
+
     }
     $("inspect-mode").onclick = () => setMode(true);
     $("edit-mode").onclick = () => setMode(false);

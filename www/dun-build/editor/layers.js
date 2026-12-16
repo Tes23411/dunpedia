@@ -76,7 +76,7 @@ function installEditorLayers(geojson) {
 function updateDunBorders() {
     for (const [id,arc] of arcs.entries()) {
         const left = owners[arc.left], right = arc.right ? owners[arc.right] : null;
-        const boundary = left !== right;
+        const boundary = left !== right || arc.right === null;
         const selected = boundary && (left === target || right === target);
         if (arc.boundary === boundary && arc.selected === selected) continue;
         editorMap.setFeatureState({source:"dun-arcs",id},{boundary,selected});
@@ -102,7 +102,7 @@ function refreshDistrictColors(totals, average) {
             d > upperLimit ? "#e33443" : "#1672e1");
     }
     for (const {dm} of data.districts) {
-        const owner = owners[dm], color = dunColors.get(owner);
+        const owner = owners[dm], color = owner === null ? "#ffb000" : dunColors.get(owner);
         const prev = districtPaint.get(dm);
         if (prev?.owner === owner && prev.color === color) continue;
         const paint = {owner,color};

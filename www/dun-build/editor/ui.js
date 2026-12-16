@@ -20,6 +20,7 @@ function switchAnalyticsTab(tab) {
         $("tab-"+name).setAttribute("aria-pressed",String(name === tab));
     }
     $("filter-panel").hidden = tab !== "electorate";
+    if (matchMedia("(max-width:980px)").matches && document.body.dataset.panel !== "tools") setMobilePanel("tools");
     $("tools-panel").scrollTop = 0;
     if (tab === "election") renderSimulation();
     else renderAnalytics();
@@ -177,7 +178,7 @@ async function loadAdjacency() {
 function connectedSeats(assignments, seats) {
     if (!adjacency) return null;
     const groups = new Map(seats.map((s) => [s.code, new Set()]));
-    for (const d of data.districts) groups.get(assignments[d.dm]).add(d.dm);
+    for (const d of data.districts) groups.get(assignments[d.dm])?.add(d.dm);
     return [...groups].map(([code, ids]) => {
         let components = 0;
         const visited = new Set();
@@ -200,6 +201,7 @@ function renderValidation() {
     const box = $("validation-status");
     if (!box || !data || !owners) return;
     box.replaceChildren();
+    if (hasGaps()) { box.textContent = "Assign all amber districts to finish this plan."; return; }
     const checks = connectedSeats(owners, proposedSeats);
     if (!checks) {
         box.textContent =
@@ -230,6 +232,7 @@ function reportTable(headers, rows) {
     return t;
 }
 function buildComparisonReport() {
+    if (hasGaps()) throw Error("Assign remaining districts first.");
     const box = $("report-content");
     box.replaceChildren();
     const base = calculateAnalytics(calculateTotals(getBaselineOwners(), data.seats)),

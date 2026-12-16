@@ -7,12 +7,12 @@
         <link rel="stylesheet" href="shared/base.css" />
         <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" />
         <link rel="stylesheet" href="shared/map.css" />
-        <link rel="stylesheet" href="editor/layout.css" />
-        <link rel="stylesheet" href="editor/analytics.css" />
-        <link rel="stylesheet" href="editor/simulation.css" />
+        <link rel="stylesheet" href="editor/layout.css?v=40" />
+        <link rel="stylesheet" href="editor/analytics.css?v=40" />
+        <link rel="stylesheet" href="editor/simulation.css?v=40" />
         <link rel="stylesheet" href="shared/ui.css?v=34" />
         <link rel="stylesheet" href="shared/design.css?v=34" />
-        <link rel="stylesheet" href="editor/layers.css?v=38" />
+        <link rel="stylesheet" href="editor/layers.css?v=40" />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
     </head>
     <body class="editor-page">
@@ -36,7 +36,11 @@
         <main>
             <div id="map" class="district-map" aria-label="Polling district map"></div>
             <a class="osm-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
-            <div class="tag">Loading boundaries...</div>
+                <div class="view-tabs" role="group" aria-label="Workspace view">
+                    <button id="tab-electorate" aria-controls="edit-panel" aria-pressed="true">Editor</button>
+                    <button id="tab-comparison" aria-controls="comparison-panel" aria-pressed="false">Compare</button>
+                    <button id="tab-election" aria-controls="simulation-panel" aria-pressed="false">Simulate</button>
+                </div>
             <div class="map-tools" role="group" aria-label="Map controls">
                 <button id="undo" disabled title="Undo (Ctrl+Z)" aria-label="Undo"></button>
                 <button id="redo" disabled title="Redo (Ctrl+Y)" aria-label="Redo"></button>
@@ -61,11 +65,6 @@
                 </button>
             </div>
             <aside class="tools" id="tools-panel">
-                <div class="view-tabs" role="group" aria-label="Workspace view">
-                    <button id="tab-electorate" aria-controls="edit-panel" aria-pressed="true">Editor</button>
-                    <button id="tab-comparison" aria-controls="comparison-panel" aria-pressed="false">Compare</button>
-                    <button id="tab-election" aria-controls="simulation-panel" aria-pressed="false">Simulate</button>
-                </div>
                 <section id="filter-panel">
                 <label class="filter-label" for="map-filter">Map filter</label>
                 <select id="map-filter">
@@ -94,7 +93,8 @@
                     <button id="edit-mode" aria-pressed="true">Edit</button>
                     <button id="inspect-mode" aria-pressed="false">Inspect</button>
                 </div>
-                <h3 id="destination">Destination</h3>
+                <section id="dun-info"></section>
+                <div id="unassigned" hidden></div>
                 <section id="edit-panel">
                 <p id="mode-help">
                     Choose a seat, then click a district to move it. Click again to reverse.
@@ -133,18 +133,16 @@
             </aside>
             <aside class="list" id="seats-panel">
                 <h2>Constituencies</h2>
-                <div class="seat-toolbar">
-                    <b id="count">Loading seats…</b
-                    ><button id="add-seat" type="button" class="ui-button primary" disabled>
-                        Add seat
-                    </button>
+                <div class="seat-stepper">
+                    <button id="subtract-seat" title="Remove highest numbered seat" aria-label="Remove highest numbered seat" disabled>−</button>
+                    <input id="seat-count" type="number" min="1" max="99" aria-label="Total seats" disabled>
+                    <button id="add-seat" aria-label="Add constituency" disabled>+</button>
                 </div>
                 <div class="seat-toolbar">
-                    <button id="rename-seat" type="button" class="ui-button" disabled>Rename</button
-                    ><button id="remove-seat" type="button" class="ui-button danger" disabled>
-                        Dissolve
-                    </button>
+                    <button class="ui-button" id="north" disabled>Renumber N → S</button>
+                    <button class="ui-button danger" id="remove-seat" disabled>Delete</button>
                 </div>
+                <small class="seat-tip">Click a code to edit it. Double-click a name to rename.</small>
                 <input
                     id="seat-search"
                     type="search"
@@ -154,7 +152,7 @@
                     disabled
                 />
                 <p id="seat-search-empty" hidden>No matching seats.</p>
-                <div class="seat-head"><span>Destination</span><span>Electors / deviation</span></div>
+                <div class="seat-head"><span>Constituency</span><span>Electors / deviation</span></div>
                 <div id="seats"></div>
             </aside>
             <div id="status" aria-live="polite">Loading editor...</div>
@@ -190,13 +188,13 @@
         <script src="shared/navigation.js?v=34"></script>
         <script src="shared/account.js?v=34"></script>
         <script src="shared/map.js?v=34"></script>
-        <script src="editor/analytics.js?v=38"></script>
-        <script src="editor/seats.js?v=38"></script>
-        <script src="editor/draft.js?v=38"></script>
-        <script src="editor/simulation.js?v=38"></script>
-        <script src="editor/ui.js?v=38"></script>
-        <script src="editor/history.js?v=38"></script>
-        <script src="editor/layers.js?v=38"></script>
-        <script src="editor/app.js?v=38"></script>
+        <script src="editor/analytics.js?v=40"></script>
+        <script src="editor/seats.js?v=40"></script>
+        <script src="editor/draft.js?v=40"></script>
+        <script src="editor/simulation.js?v=40"></script>
+        <script src="editor/ui.js?v=40"></script>
+        <script src="editor/history.js?v=40"></script>
+        <script src="editor/layers.js?v=40"></script>
+        <script src="editor/app.js?v=40"></script>
     </body>
 </html>

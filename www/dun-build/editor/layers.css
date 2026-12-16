@@ -57,3 +57,35 @@
 }
 .balance-track input:focus-visible {outline:2px solid #1761c2;outline-offset:1px}
 #elector-band {font-weight:600;color:#1e497c}
+
+.editor-page main > .view-tabs {
+    position:absolute;top:14px;left:50%;transform:translateX(-50%);
+    width:min(310px,94%);z-index:23;background:#fff;border:1px solid #d3deeb;
+    box-shadow:0 3px 16px #19375725;margin:0;
+}
+#dun-info,#unassigned {margin:12px 0;padding:12px;background:#f0f6ff;border-radius:10px;line-height:1.55;font-size:12px;color:#163251;overflow-wrap:anywhere}
+#dun-info>strong {font-size:14px}
+#dun-info small {display:block;margin-top:7px;font-size:11px;color:#475569}
+#dun-info table {width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#dun-info th,#dun-info td {padding:3px 0;text-align:right;border-bottom:1px solid #dae4ee}
+#dun-info :is(th,td):first-child {text-align:left}
+#dun-info summary {cursor:pointer;color:#134fa9}
+#unassigned {background:#fff3ce;color:#744100}
+#unassigned div:last-child {max-height:110px;overflow:auto}
+#unassigned button {background:transparent;text-align:left;display:block;color:#744100;border:0;padding:4px;font-size:12px;cursor:pointer}
+#unassigned button:hover {text-decoration:underline}
+.seat-stepper {display:grid;grid-template-columns:42px 1fr 42px;gap:4px;margin:8px 0}
+.seat-stepper>* {min-width:0;border:1px solid #ccd9ec;border-radius:8px;height:37px;text-align:center;background:white;font-size:17px;color:#163a7a;font-weight:600}
+.seat-stepper button {background:#eaf2ff;cursor:pointer}
+.seat-stepper button:disabled {opacity:.5}
+#seat-count {appearance:textfield;width:100%}
+#seat-count::-webkit-inner-spin-button,#seat-count::-webkit-outer-spin-button {appearance:none}
+.seat-tip {font-size:11px;color:#475569;line-height:1.4;margin:6px 0}
+.seat-number {cursor:text;color:#144fae;font-weight:650}
+.seat-number:hover {text-decoration:underline}
+.seat-label {user-select:none;touch-action:manipulation}
+#seats button[hidden] {display:none}
+@media(max-width:980px) {
+    .editor-page main > .view-tabs {top:58px}
+    .editor-page #tools-panel,.editor-page #seats-panel {top:110px}
+}

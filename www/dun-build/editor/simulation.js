@@ -281,6 +281,11 @@ function getCachedElectionResults(mode) {
 function renderSimulation() {
     if ($("simulation-panel").hidden) return;
 
+    if (hasGaps()) {
+        $("simulation-results").replaceChildren();
+        $("simulation-status").textContent = "Assign all remaining districts before simulation.";
+        return;
+    }
     if (!simulationData) return;
 
     const panel = $("simulation-results");

@@ -6,9 +6,13 @@ function refreshDraftControls() {
     $("reset").disabled = !draftReady || saving;
     $("add-seat").disabled = !draftReady || saving || !getNextSeatCode();
     $("remove-seat").disabled = !draftReady || saving || proposedSeats.length <= 1;
-    $("rename-seat").disabled = !draftReady || saving;
+    $("subtract-seat").disabled = $("remove-seat").disabled;
+    $("north").disabled = $("seat-count").disabled = !draftReady || saving;
     $("share-plan").disabled = !draftReady || saving;
     $("save-copy").disabled = !draftReady || saving;
+    if (owners && hasGaps()) {
+        for (const id of ["save","save-copy","share-plan"]) $(id).disabled = true;
+    }
     updateHistoryButtons();
     updateDraftIndicator();
 }
@@ -16,13 +20,22 @@ function connectDraftControls() {
     $("save").onclick = () => saveDraft();
     $("save-copy").onclick = () => saveDraft(true);
     $("reset").onclick = resetDraft;
-    $("add-seat").onclick = createSeat;
-    $("remove-seat").onclick = dissolveSeat;
-    $("rename-seat").onclick = renameSeat;
+    $("add-seat").onclick = () => resizeSeats(proposedSeats.length + 1);
+    $("subtract-seat").onclick = () => resizeSeats(proposedSeats.length - 1);
+    $("remove-seat").onclick = () => deleteCodes([target]);
+    $("north").onclick = renumberNorth;
+    const field = $("seat-count");
+    field.onclick = () => field.select();
+    field.onchange = () => resizeSeats(field.valueAsNumber);
+    field.onkeydown = e => {
+        if (e.key === "Escape") field.value = proposedSeats.length;
+        if (e.key === "Enter" || e.key === "Escape") field.blur();
+    };
     draftReady = true;
     refreshDraftControls();
 }
 async function saveDraft(copy = false) {
+    if (hasGaps()) return;
     if (!draftReady || saving || (!copy && (draftConflict || (!dirty && activePlanId !== null)))) return;
     saving = true;
     refreshDraftControls();
